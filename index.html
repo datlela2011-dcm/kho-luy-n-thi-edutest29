@@ -1,0 +1,3120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduTest THPT — Kho Đề Thi & Ôn Tập Trực Tuyến</title>
+    <!-- Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font chữ Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bộ biểu tượng Lucide có dự phòng an toàn -->
+    <script src="https://unpkg.com/lucide@latest" onerror="window.__lucideFailed = true;"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Định dạng in đề thi sạch, ẩn modal điều khiển, toast và nền tối */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print,
+            header,
+            main,
+            footer,
+            #toast-container,
+            #confirm-modal,
+            #practice-modal,
+            #create-modal,
+            #author-lock-modal {
+                display: none !important;
+            }
+            #viewer-modal {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+            }
+            #viewer-modal-dialog {
+                max-width: 100% !important;
+                max-height: none !important;
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+            }
+            #viewer-scroll-body {
+                max-height: none !important;
+                overflow: visible !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 1. THANH ĐIỀU HƯỚNG & QUẢN LÝ CHẾ ĐỘ TÁC GIẢ / HỌC SINH -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Tên hệ thống -->
+            <div onclick="resetToHome()" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-indigo-700 to-blue-600 bg-clip-text text-transparent">
+                            EduTest THPT
+                        </span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                            Lớp 10 • Lớp 11 • Lớp 12
+                        </span>
+                        <span id="header-total-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
+                            0 đề
+                        </span>
+                    </div>
+                    <p class="text-xs font-medium text-slate-500">
+                        Kho Đề Thi & Ôn Tập Trực Tuyến
+                    </p>
+                </div>
+            </div>
+
+            <!-- Trạng thái chế độ & các nút thao tác -->
+            <nav class="flex items-center gap-2 flex-wrap">
+                <span id="role-mode-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span id="role-mode-label">Chế độ Tác giả (Chỉ mình tôi)</span>
+                </span>
+
+                <button type="button" onclick="openAuthorLockModal()" id="author-modal-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                    <span id="author-modal-btn-label">Mã PIN / Chế độ</span>
+                </button>
+
+                <button type="button" onclick="lockToStudentMode()" id="quick-lock-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center gap-1.5" title="Khóa sang Chế độ Học sinh">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Khóa nhanh</span>
+                </button>
+
+                <button type="button" onclick="handleCreateButtonClick()" id="header-create-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Tạo đề mới</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Khung hiển thị thông báo nổi (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Hộp thoại xác nhận thao tác tùy chỉnh -->
+    <div id="confirm-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-800">Xác nhận thao tác</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 text-sm leading-relaxed mb-6">Bạn có chắc chắn muốn tiếp tục?</p>
+            <div class="flex justify-end gap-2.5">
+                <button type="button" id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                    Hủy
+                </button>
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+                    Xác nhận
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. NỘI DUNG CHÍNH -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+        <!-- Banner giới thiệu & hành động -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-6 sm:p-8 text-white shadow-lg shadow-indigo-100">
+            <div class="relative z-10 max-w-3xl space-y-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ngân hàng đề thi trắc nghiệm THPT (Lớp 10, Lớp 11 & Lớp 12)
+                </span>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight">
+                    Kho Đề Thi & Ôn Tập Trực Tuyến Chuẩn THPT
+                </h1>
+                <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                    Tìm kiếm nhanh theo khối lớp, môn học và kỳ thi; xem đáp án kèm lời giải chi tiết từng bước; làm bài thi thử có đồng hồ đếm ngược chấm thang điểm 10 hoặc tự tạo & nhập nhanh đề mới.
+                </p>
+                <div class="pt-1 flex flex-wrap items-center gap-2.5">
+                    <button type="button" onclick="handleCreateButtonClick()" id="hero-create-btn" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-bold shadow-xs transition flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>+ Tạo đề mới</span>
+                    </button>
+                    <button type="button" onclick="handleExportJSONClick()" id="hero-export-btn" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Xuất JSON</span>
+                    </button>
+                    <label id="hero-import-label" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>Nhập JSON</span>
+                        <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importExamsJSON(event)">
+                    </label>
+                </div>
+                <p id="student-mode-notice" class="hidden text-xs text-indigo-50 bg-slate-900/30 border border-white/20 rounded-xl px-3.5 py-2 leading-relaxed">
+                    <strong>Đang ở Chế độ Học sinh (Chỉ xem & làm bài):</strong> Bạn có thể tìm kiếm, xem đề, bật đáp án/lời giải, sao chép/chia sẻ liên kết và làm bài thi tính giờ. Việc tạo đề, xóa đề tự tạo và xuất/nhập JSON chỉ khả dụng ở Chế độ Tác giả.
+                </p>
+            </div>
+            <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 w-36 h-36 rounded-full bg-white/10 items-center justify-center">
+                <i data-lucide="book-open-check" class="w-20 h-20 text-white/80"></i>
+            </div>
+        </section>
+
+        <!-- Khu vực tìm kiếm & bộ lọc đa tiêu chí -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/90 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <!-- Tìm kiếm từ khóa -->
+                <div class="md:col-span-4 relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" placeholder="Tìm tên đề, khối, môn, kỳ thi hoặc nội dung câu hỏi..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
+                </div>
+
+                <!-- Chọn khối lớp -->
+                <div class="md:col-span-2">
+                    <select id="grade-select" aria-label="Chọn khối lớp" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
+                        <option value="all">Tất cả khối</option>
+                        <option value="10">Lớp 10</option>
+                        <option value="11">Lớp 11</option>
+                        <option value="12">Lớp 12</option>
+                    </select>
+                </div>
+
+                <!-- Chọn môn học -->
+                <div class="md:col-span-3">
+                    <select id="subject-select" aria-label="Chọn môn học" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
+                        <option value="all">Tất cả môn</option>
+                        <option value="Toán Học">Toán Học</option>
+                        <option value="Vật Lý">Vật Lý</option>
+                        <option value="Hóa Học">Hóa Học</option>
+                        <option value="Sinh Học">Sinh Học</option>
+                        <option value="Ngữ Văn">Ngữ Văn</option>
+                        <option value="Tiếng Anh">Tiếng Anh</option>
+                        <option value="Lịch Sử">Lịch Sử</option>
+                        <option value="Công Nghệ">Công Nghệ</option>
+                    </select>
+                </div>
+
+                <!-- Chọn kỳ thi -->
+                <div class="md:col-span-3">
+                    <select id="type-select" aria-label="Chọn kỳ thi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
+                        <option value="all">Tất cả kỳ thi</option>
+                        <option value="Giữa kỳ 1">Giữa kỳ 1</option>
+                        <option value="Cuối kỳ 1">Cuối kỳ 1</option>
+                        <option value="Giữa kỳ 2">Giữa kỳ 2</option>
+                        <option value="Cuối kỳ 2">Cuối kỳ 2</option>
+                        <option value="Đề ôn tập">Đề ôn tập</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Pills lọc nhanh theo khối lớp -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1 border-t border-slate-100">
+                <span class="text-xs font-bold text-slate-500 shrink-0">Khối lớp:</span>
+                <div id="grade-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <!-- Render động bằng JavaScript -->
+                </div>
+            </div>
+
+            <!-- Pills lọc nhanh theo môn học -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1 border-t border-slate-100">
+                <span class="text-xs font-bold text-slate-500 shrink-0">Môn học:</span>
+                <div id="subject-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
+                    <!-- Render động bằng JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Tóm tắt kết quả lọc & nút đặt lại bộ lọc -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span>Danh sách đề thi</span>
+                    <span id="filtered-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">0</span>
+                </h2>
+                <span id="active-filter-summary" class="text-xs sm:text-sm font-medium text-slate-500"></span>
+            </div>
+            <button type="button" onclick="resetFilters()" id="reset-filters-btn" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Đặt lại bộ lọc</span>
+            </button>
+        </div>
+
+        <!-- Lưới hiển thị các thẻ đề thi -->
+        <section id="exam-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Render động bằng JavaScript -->
+        </section>
+
+        <!-- Trạng thái trống khi không có đề phù hợp -->
+        <section id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center space-y-3">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                <i data-lucide="file-search" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">Không tìm thấy đề thi phù hợp</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Hãy thử đổi từ khóa tìm kiếm, chọn lại khối lớp, môn học hoặc kỳ thi, hoặc bấm Đặt lại bộ lọc.</p>
+            <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-semibold text-sm hover:bg-indigo-100 transition">
+                Đặt lại bộ lọc
+            </button>
+        </section>
+    </main>
+
+    <!-- Chân trang -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-600"></i>
+                <span>EduTest THPT — Kho Đề Thi & Ôn Tập Trực Tuyến</span>
+            </div>
+            <p class="text-center sm:text-right">
+                Hỗ trợ Lớp 10, Lớp 11, Lớp 12 • Mã PIN / Mật khẩu 4–30 ký tự băm SHA-256 lưu cục bộ trong <code class="text-slate-700 font-semibold">localStorage</code>.
+            </p>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: XEM ĐỀ & ĐÁP ÁN / LỜI GIẢI CHI TIẾT
+    ====================================================================== -->
+    <div id="viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
+        <div id="viewer-modal-dialog" class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in my-auto">
+            <!-- Thanh công cụ xem đề -->
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" id="viewer-toggle-all-btn" onclick="toggleViewerAllAnswers()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5">
+                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        <span id="viewer-toggle-all-label">Hiện tất cả đáp án & lời giải</span>
+                    </button>
+                    <button type="button" onclick="copyViewerExamText()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>Sao chép đề thi</span>
+                    </button>
+                    <button type="button" onclick="shareCurrentViewerExam()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center gap-1.5">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                        <span>Chia sẻ link</span>
+                    </button>
+                    <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition flex items-center gap-1.5">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>In đề thi</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="startPracticeFromViewer()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition flex items-center gap-1.5">
+                        <i data-lucide="play-circle" class="w-3.5 h-3.5"></i>
+                        <span>Làm bài trực tuyến</span>
+                    </button>
+                    <button type="button" onclick="closeViewerModal()" class="p-1.5 rounded-xl text-slate-500 hover:bg-slate-200/70 transition" title="Đóng">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Phần nội dung đề thi -->
+            <div id="viewer-scroll-body" class="p-5 sm:p-8 overflow-y-auto space-y-6">
+                <div class="border-b border-slate-200 pb-4 space-y-2">
+                    <div id="viewer-badges" class="flex items-center gap-2 flex-wrap"></div>
+                    <h2 id="viewer-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h2>
+                    <p id="viewer-description" class="text-sm text-slate-600 leading-relaxed"></p>
+                    <p id="viewer-meta" class="text-xs sm:text-sm text-slate-500 font-medium"></p>
+                </div>
+
+                <div id="viewer-questions-list" class="space-y-6">
+                    <!-- Render động bằng JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: LÀM BÀI TRỰC TUYẾN CÓ ĐẾM NGƯỢC & CHẤM THANG ĐIỂM 10
+    ====================================================================== -->
+    <div id="practice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-2 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in my-auto">
+            <!-- Thanh điều khiển phòng thi -->
+            <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Phòng thi trực tuyến</span>
+                        <span id="practice-grade-badge" class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700">Lớp 10</span>
+                        <span id="practice-subject-badge" class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Toán Học</span>
+                    </div>
+                    <h2 id="practice-modal-title" class="text-base sm:text-lg font-extrabold text-slate-900 truncate mt-0.5"></h2>
+                </div>
+
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <!-- Đồng hồ đếm ngược MM:SS -->
+                    <div id="practice-timer-badge" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono font-bold text-sm">
+                        <i data-lucide="timer" class="w-4 h-4"></i>
+                        <span id="practice-timer-text">45:00</span>
+                    </div>
+
+                    <button type="button" id="practice-submit-btn" onclick="confirmSubmitPractice()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Nộp bài</span>
+                    </button>
+
+                    <button type="button" onclick="handleClosePracticeModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 transition" title="Thoát">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thân phòng thi -->
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/60 space-y-5">
+                <!-- Bảng kết quả sau khi nộp bài -->
+                <div id="practice-score-banner" class="hidden bg-white rounded-2xl p-5 border-2 border-indigo-500 shadow-xs fade-in">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="award" class="w-8 h-8"></i>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Kết quả bài làm (Thang điểm 10)</span>
+                                <h3 id="practice-score-value" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0 / 10 điểm</h3>
+                                <p id="practice-score-summary" class="text-xs sm:text-sm text-slate-600 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 w-full md:w-auto">
+                            <button type="button" onclick="restartCurrentPractice()" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="rotate-cw" class="w-4 h-4"></i> Làm lại
+                            </button>
+                            <button type="button" onclick="handleClosePracticeModal(true)" class="flex-1 md:flex-none px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 text-white hover:bg-slate-900 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="check" class="w-4 h-4"></i> Đóng
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lưới 2 cột: Câu hỏi bên trái, Bảng điều hướng câu hỏi bên phải -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <div id="practice-questions-list" class="lg:col-span-8 space-y-4">
+                        <!-- Render động bằng JavaScript -->
+                    </div>
+
+                    <aside class="lg:col-span-4 lg:sticky lg:top-0 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                                <i data-lucide="layout-grid" class="w-4 h-4 text-indigo-600"></i> Bảng nhảy câu hỏi
+                            </h3>
+                            <span id="practice-sheet-counter" class="text-xs font-semibold text-slate-500">0/0</span>
+                        </div>
+                        <div id="practice-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-64 overflow-y-auto pr-1">
+                            <!-- Render động bằng JavaScript -->
+                        </div>
+                        <div id="practice-nav-legend" class="pt-2.5 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-500">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Chưa chọn
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded bg-indigo-600"></span> Đã chọn
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: TẠO & NHẬP NHANH ĐỀ THI (CHỈ DÀNH CHO TÁC GIẢ)
+    ====================================================================== -->
+    <div id="create-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in my-auto">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Tạo & Nhập nhanh đề thi</h2>
+                    <p class="text-xs text-slate-500">Chọn khối lớp, môn học, kỳ thi và dán câu hỏi để kiểm tra xem trước trực tiếp trước khi lưu.</p>
+                </div>
+                <button type="button" onclick="closeCreateModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="sm:col-span-2 lg:col-span-5">
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Tiêu đề đề thi <span class="text-rose-500">*</span></label>
+                        <input type="text" id="create-title" placeholder="Ví dụ: Đề ôn tập Giữa kỳ 1 Toán 12 — Hàm số & Hình học Oxyz"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Khối lớp</label>
+                        <select id="create-grade" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm font-semibold text-slate-700">
+                            <option value="10">Lớp 10</option>
+                            <option value="11">Lớp 11</option>
+                            <option value="12">Lớp 12</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Môn học</label>
+                        <select id="create-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
+                            <option value="Toán Học">Toán Học</option>
+                            <option value="Vật Lý">Vật Lý</option>
+                            <option value="Hóa Học">Hóa Học</option>
+                            <option value="Sinh Học">Sinh Học</option>
+                            <option value="Ngữ Văn">Ngữ Văn</option>
+                            <option value="Tiếng Anh">Tiếng Anh</option>
+                            <option value="Lịch Sử">Lịch Sử</option>
+                            <option value="Công Nghệ">Công Nghệ</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Kỳ thi</label>
+                        <select id="create-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
+                            <option value="Giữa kỳ 1">Giữa kỳ 1</option>
+                            <option value="Cuối kỳ 1">Cuối kỳ 1</option>
+                            <option value="Giữa kỳ 2">Giữa kỳ 2</option>
+                            <option value="Cuối kỳ 2">Cuối kỳ 2</option>
+                            <option value="Đề ôn tập">Đề ôn tập</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Thời gian (phút)</label>
+                        <input type="number" id="create-duration" value="45" min="5" max="240"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Độ khó</label>
+                        <select id="create-difficulty" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
+                            <option value="Cơ bản">Cơ bản</option>
+                            <option value="Trung bình" selected>Trung bình</option>
+                            <option value="Nâng cao">Nâng cao</option>
+                        </select>
+                    </div>
+
+                    <div class="sm:col-span-2 lg:col-span-5">
+                        <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Mô tả ngắn</label>
+                        <input type="text" id="create-description" placeholder="Tóm tắt nội dung trọng tâm của đề thi..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm">
+                    </div>
+                </div>
+
+                <!-- Khu vực nhập nhanh văn bản câu hỏi -->
+                <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="text-xs sm:text-sm font-semibold text-slate-700">Nội dung nhập nhanh <span class="text-rose-500">*</span></label>
+                        <button type="button" onclick="insertQuickImportSample()" class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 bg-indigo-50 px-3 py-1.5 rounded-lg transition">
+                            + Chèn mẫu nhập nhanh
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-600 border border-slate-200/80 space-y-1">
+                        <p class="font-bold text-slate-700">Hướng dẫn định dạng:</p>
+                        <p>• Câu hỏi (hỗ trợ nhiều dòng): bắt đầu bằng <code>Câu 1: ...</code>, <code>Câu 1. ...</code>, <code>1. ...</code> hoặc <code>1) ...</code>.</p>
+                        <p>• 4 phương án <code>A.</code>, <code>B.</code>, <code>C.</code>, <code>D.</code>, đánh dấu <code>*</code> trước hoặc sau chữ cái đáp án đúng (ví dụ: <code>*B. ...</code> hoặc <code>B*. ...</code>).</p>
+                        <p>• Lời giải tùy chọn (hỗ trợ nhiều dòng): bắt đầu bằng <code>Giải thích:</code>, <code>Lời giải:</code> hoặc <code>Explanation:</code>.</p>
+                    </div>
+
+                    <textarea id="create-raw-text" rows="9" oninput="renderLivePreview()" placeholder="Dán nội dung câu hỏi trắc nghiệm vào đây..."
+                        class="w-full p-3.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono leading-relaxed"></textarea>
+                </div>
+
+                <!-- Xem trước trực tiếp & cảnh báo lỗi định dạng -->
+                <div id="create-validation-panel" class="space-y-3">
+                    <div id="create-error-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm space-y-1"></div>
+                    <div id="create-preview-panel" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
+                        <h4 id="create-preview-heading" class="text-sm font-bold text-emerald-800 flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Xem trước câu hỏi</span>
+                        </h4>
+                        <div id="create-preview-items" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-end gap-2.5">
+                <button type="button" onclick="closeCreateModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 transition">
+                    Hủy
+                </button>
+                <button type="button" onclick="saveCreatedExam()" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition flex items-center gap-1.5">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    <span>Lưu đề thi</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: QUẢN LÝ MÃ PIN / MẬT KHẨU TÁC GIẢ (4–30 KÝ TỰ, KHÔNG PIN MẶC ĐỊNH)
+    ====================================================================== -->
+    <div id="author-lock-modal" class="fixed inset-0 z-[65] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 fade-in my-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Chế độ Tác giả & Mã PIN</h3>
+                        <p class="text-xs text-slate-500">Chỉ mình tôi đăng đề • Mã PIN / Mật khẩu từ 4 đến 30 ký tự</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAuthorLockModal()" class="p-1.5 rounded-xl text-slate-500 hover:bg-slate-100 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Trạng thái hiện tại -->
+            <div id="author-modal-status-box" class="p-3.5 rounded-xl border text-xs sm:text-sm space-y-1"></div>
+
+            <!-- 4A. Thiết lập mã PIN / mật khẩu mới lần đầu (khi chưa có mã băm lưu trên trình duyệt) -->
+            <div id="setup-pin-section" class="hidden space-y-3 bg-indigo-50/70 p-4 rounded-xl border border-indigo-200">
+                <label for="setup-pin-input" class="block text-xs font-bold text-indigo-950">
+                    Thiết lập mã PIN / Mật khẩu Tác giả lần đầu (4–30 ký tự)
+                </label>
+                <p class="text-xs text-indigo-800/90">
+                    Chưa có mã PIN nào được thiết lập trên trình duyệt này. Vui lòng tạo mã PIN / mật khẩu từ <strong>4 đến 30 ký tự</strong> để kích hoạt Chế độ Tác giả.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="password" id="setup-pin-input" minlength="4" maxlength="30" placeholder="Nhập mã PIN / mật khẩu (4–30 ký tự)..."
+                        onkeydown="if(event.key==='Enter') setupInitialAuthorPin()"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono">
+                    <button type="button" onclick="setupInitialAuthorPin()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition flex items-center justify-center gap-1.5 shrink-0">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <span>Lưu mã PIN</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4B. Mở khóa chế độ Tác giả khi đang ở Chế độ Học sinh và đã có mã PIN -->
+            <div id="unlock-pin-section" class="hidden space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <label for="unlock-pin-input" class="block text-xs font-bold text-slate-700">
+                    Nhập mã PIN / Mật khẩu hiện tại để mở khóa Chế độ Tác giả (4–30 ký tự)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="password" id="unlock-pin-input" minlength="4" maxlength="30" placeholder="Nhập mã PIN / mật khẩu (4–30 ký tự)..."
+                        onkeydown="if(event.key==='Enter') unlockAuthorModeWithPin()"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono">
+                    <button type="button" onclick="unlockAuthorModeWithPin()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition flex items-center justify-center gap-1.5 shrink-0">
+                        <i data-lucide="unlock" class="w-4 h-4"></i>
+                        <span>Mở khóa</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4C. Đổi mã PIN / mật khẩu & Khóa sang Chế độ Học sinh khi đang mở khóa Tác giả -->
+            <div id="manage-author-section" class="hidden space-y-4">
+                <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <p class="text-xs font-bold text-slate-800">Đổi mã PIN / Mật khẩu Tác giả (4–30 ký tự)</p>
+                    <div>
+                        <label for="current-pin-input" class="block text-xs font-semibold text-slate-600 mb-1">
+                            Mã PIN / Mật khẩu hiện tại
+                        </label>
+                        <input type="password" id="current-pin-input" minlength="4" maxlength="30" placeholder="Nhập mã PIN / mật khẩu hiện tại..."
+                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono">
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="password" id="change-pin-input" minlength="4" maxlength="30" placeholder="Mã PIN / mật khẩu mới (4–30 ký tự)..."
+                            onkeydown="if(event.key==='Enter') changeAuthorPin()"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono">
+                        <button type="button" onclick="changeAuthorPin()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition shrink-0">
+                            Cập nhật PIN
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" onclick="lockToStudentMode()" class="w-full px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Khóa sang Chế độ Học sinh (Chỉ xem & làm bài)</span>
+                </button>
+            </div>
+
+            <!-- Ghi chú lưu trữ cục bộ & GitHub Pages tĩnh -->
+            <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-950 leading-relaxed space-y-1">
+                <p class="font-bold flex items-center gap-1.5">
+                    <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                    <span>Lưu ý về lưu trữ localStorage & xuất bản GitHub Pages tĩnh:</span>
+                </p>
+                <p>
+                    • Mã PIN / mật khẩu (4–30 ký tự) được băm SHA-256 và lưu cục bộ trong <code class="font-semibold">localStorage</code> của trình duyệt hiện tại cùng các đề tự tạo.
+                </p>
+                <p>
+                    • Do GitHub Pages phục vụ tệp tĩnh, dữ liệu <code class="font-semibold">localStorage</code> chỉ nằm trên trình duyệt của người dùng. Hãy dùng <strong>Xuất JSON</strong> để sao lưu đề tự tạo và cập nhật tệp khi cần xuất bản công khai.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG
+    ====================================================================== -->
+    <script>
+        // --- HẰNG SỐ & DỮ LIỆU DANH MỤC ---
+        const MIN_PIN_LENGTH = 4;
+        const MAX_PIN_LENGTH = 30;
+        const STORAGE_EXAMS_KEY = 'edutest_thpt_custom_exams_v1';
+        const LEGACY_EXAMS_KEYS = ['edutest_10_custom_exams_v1', 'edutest_10_custom_exams_vi_v1'];
+        const STORAGE_AUTH_KEY = 'edutest_thpt_author_auth_v1';
+        const PIN_SALT = 'EduTestTHPT::AuthorPin::v2';
+
+        const GRADES = ['10', '11', '12'];
+        const SUBJECTS = [
+            'Toán Học',
+            'Vật Lý',
+            'Hóa Học',
+            'Sinh Học',
+            'Ngữ Văn',
+            'Tiếng Anh',
+            'Lịch Sử',
+            'Công Nghệ'
+        ];
+        const EXAM_TYPES = [
+            'Giữa kỳ 1',
+            'Cuối kỳ 1',
+            'Giữa kỳ 2',
+            'Cuối kỳ 2',
+            'Đề ôn tập'
+        ];
+        const DIFFICULTIES = ['Cơ bản', 'Trung bình', 'Nâng cao'];
+
+        const GRADE_STYLE_MAP = {
+            '10': 'bg-indigo-600 text-white border-indigo-600',
+            '11': 'bg-violet-600 text-white border-violet-600',
+            '12': 'bg-fuchsia-600 text-white border-fuchsia-600'
+        };
+
+        const SUBJECT_STYLE_MAP = {
+            'Toán Học': 'bg-blue-50 text-blue-700 border-blue-200',
+            'Vật Lý': 'bg-purple-50 text-purple-700 border-purple-200',
+            'Hóa Học': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            'Sinh Học': 'bg-lime-50 text-lime-800 border-lime-200',
+            'Ngữ Văn': 'bg-rose-50 text-rose-700 border-rose-200',
+            'Tiếng Anh': 'bg-sky-50 text-sky-700 border-sky-200',
+            'Lịch Sử': 'bg-amber-50 text-amber-800 border-amber-200',
+            'Công Nghệ': 'bg-slate-100 text-slate-700 border-slate-300'
+        };
+
+        // --- KHO ĐỀ THI MẪU ĐẦY ĐỦ LỚP 10, LỚP 11 & LỚP 12 ---
+        const SAMPLE_EXAMS = [
+            {
+                id: 'sample-toan-10-gk1',
+                title: 'Đề kiểm tra Giữa kỳ 1 Toán 10 — Mệnh đề, Tập hợp & Bất phương trình bậc nhất hai ẩn',
+                grade: '10',
+                subject: 'Toán Học',
+                type: 'Giữa kỳ 1',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Ôn tập mệnh đề toán học, các phép toán giao/hợp/hiệu tập hợp và biểu diễn miền nghiệm bất phương trình bậc nhất hai ẩn.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Trong các câu sau, câu nào là mệnh đề toán học?',
+                        options: [
+                            'Mùa thu ở miền Bắc đẹp biết bao!',
+                            'Tổng hai số nguyên tố bất kì luôn là số chẵn.',
+                            'Hôm nay lớp 10A1 có đi học thêm không?',
+                            'Hãy tìm tập xác định của hàm số này!'
+                        ],
+                        correctIndex: 1,
+                        explanation: 'Bước 1: Nhớ định nghĩa mệnh đề toán học là câu khẳng định có thể xác định được tính đúng hoặc sai (không thể vừa đúng vừa sai).\nBước 2: "Tổng hai số nguyên tố bất kì luôn là số chẵn" là một câu khẳng định và mang giá trị sai (ví dụ 2 + 3 = 5 là số lẻ), nên đây là mệnh đề toán học.'
+                    },
+                    {
+                        question: 'Cho tập hợp A = {x ∈ ℝ | -2 ≤ x < 6}. Cách viết nào sau đây biểu diễn đúng tập hợp A?',
+                        options: [
+                            'A = (-2; 6)',
+                            'A = [-2; 6]',
+                            'A = [-2; 6)',
+                            'A = (-2; 6]'
+                        ],
+                        correctIndex: 2,
+                        explanation: 'Bước 1: Điều kiện "-2 ≤ x" lấy cả đầu mút -2 nên dùng ngoặc vuông "[".\nBước 2: Điều kiện "x < 6" không lấy đầu mút 6 nên dùng ngoặc tròn ")". Vậy A = [-2; 6).'
+                    },
+                    {
+                        question: 'Cho hai tập hợp M = {1; 3; 5; 7} và N = {2; 3; 5; 9}. Tập hợp giao M ∩ N là:',
+                        options: [
+                            '{3; 5}',
+                            '{1; 2; 3; 5; 7; 9}',
+                            '{1; 7}',
+                            '{2; 9}'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Giao của hai tập hợp M và N gồm tất cả các phần tử thuộc đồng thời cả M và N.\nBước 2: Đối chiếu hai tập hợp ta thấy các phần tử chung là 3 và 5, nên M ∩ N = {3; 5}.'
+                    },
+                    {
+                        question: 'Điểm nào dưới đây thuộc miền nghiệm của bất phương trình 2x + 3y > 6?',
+                        options: [
+                            'O(0; 0)',
+                            'M(1; 1)',
+                            'N(2; 2)',
+                            'P(2; 0)'
+                        ],
+                        correctIndex: 2,
+                        explanation: 'Bước 1: Thay tọa độ điểm N(2; 2) vào vế trái của bất phương trình 2x + 3y.\nBước 2: Tính 2(2) + 3(2) = 4 + 6 = 10 > 6 (đúng). Các điểm còn lại cho giá trị nhỏ hơn hoặc bằng 6.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-hoa-10-gk1',
+                title: 'Đề kiểm tra Giữa kỳ 1 Hóa Học 10 — Cấu tạo nguyên tử & Bảng tuần hoàn',
+                grade: '10',
+                subject: 'Hóa Học',
+                type: 'Giữa kỳ 1',
+                duration: 45,
+                difficulty: 'Cơ bản',
+                description: 'Củng cố kiến thức thành phần nguyên tử, viết cấu hình electron và xu hướng biến đổi tính chất trong bảng tuần hoàn.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Nguyên tử X có tổng số hạt proton, nơtron và electron là 40. Trong hạt nhân, số hạt mang điện ít hơn số hạt không mang điện là 1. Số hiệu nguyên tử Z của X là:',
+                        options: [
+                            '13',
+                            '14',
+                            '15',
+                            '12'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Trong nguyên tử trung hòa, số proton = số electron = Z; số nơtron là N. Ta có: 2Z + N = 40 và N - Z = 1 => N = Z + 1.\nBước 2: Thay N = Z + 1 vào phương trình đầu: 2Z + Z + 1 = 40 => 3Z = 39 => Z = 13 (Nhôm, Al).'
+                    },
+                    {
+                        question: 'Cấu hình electron của nguyên tử nguyên tố thuộc chu kì 3, nhóm VIA là:',
+                        options: [
+                            '1s² 2s² 2p⁶ 3s² 3p⁴',
+                            '1s² 2s² 2p⁶ 3s² 3p⁵',
+                            '1s² 2s² 2p⁶ 3s² 3p³',
+                            '1s² 2s² 2p⁴'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Nguyên tố ở chu kì 3 có 3 lớp electron (n = 1, 2, 3).\nBước 2: Thuộc nhóm VIA nên có 6 electron hóa trị ở lớp ngoài cùng (3s² 3p⁴), tổng số electron là 16 (Lưu huỳnh, S).'
+                    },
+                    {
+                        question: 'Trong một chu kì của bảng tuần hoàn, đi từ trái sang phải (từ nhóm IA đến VIIIA), tính kim loại của các nguyên tố biến đổi như thế nào?',
+                        options: [
+                            'Tăng dần',
+                            'Giảm dần',
+                            'Không thay đổi',
+                            'Giảm rồi tăng'
+                        ],
+                        correctIndex: 1,
+                        explanation: 'Bước 1: Từ trái sang phải trong một chu kì, điện tích hạt nhân tăng dần làm lực hút của hạt nhân với electron lớp ngoài cùng mạnh hơn và bán kính nguyên tử giảm.\nBước 2: Nguyên tử khó nhường electron hơn nên tính kim loại giảm dần (tính phi kim tăng dần).'
+                    },
+                    {
+                        question: 'Liên kết ion thường hình thành giữa:',
+                        options: [
+                            'Kim loại điển hình và phi kim điển hình',
+                            'Hai nguyên tử phi kim giống nhau',
+                            'Hai nguyên tử khí hiếm',
+                            'Nguyên tử hiđro và nguyên tử oxi'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Kim loại điển hình dễ nhường electron tạo cation dương; phi kim điển hình dễ nhận electron tạo anion âm.\nBước 2: Lực hút tĩnh điện giữa các ion mang điện trái dấu tạo nên liên kết ion.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-sinh-10-ck2',
+                title: 'Đề thi Cuối kỳ 2 Sinh Học 10 — Phân bào & Sinh trưởng vi sinh vật',
+                grade: '10',
+                subject: 'Sinh Học',
+                type: 'Cuối kỳ 2',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Ôn tập diễn biến các kì phân bào nguyên phân – giảm phân và các pha sinh trưởng của quần thể vi sinh vật.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Sự tiếp hợp và trao đổi chéo giữa các chromatid khác nguồn trong cặp nhiễm sắc thể tương đồng diễn ra ở kì nào?',
+                        options: [
+                            'Kì đầu I của giảm phân',
+                            'Kì giữa I của giảm phân',
+                            'Kì sau I của giảm phân',
+                            'Kì cuối I của giảm phân'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Ở kì đầu I, các nhiễm sắc thể kép tương đồng bắt đôi theo chiều dọc tạo thành cặp tương đồng.\nBước 2: Tại các điểm tiếp xúc có thể xảy ra trao đổi chéo đoạn chromatid, tạo biến dị tổ hợp.'
+                    },
+                    {
+                        question: 'Một tế bào sinh tinh có kiểu gen AaBb giảm phân bình thường tạo ra tối đa bao nhiêu loại giao tử?',
+                        options: [
+                            '2 loại giao tử',
+                            '4 loại giao tử',
+                            '8 loại giao tử',
+                            '1 loại giao tử'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Một tế bào sinh tinh giảm phân bình thường tạo ra 4 tế bào con (4 tinh trùng).\nBước 2: Các tinh trùng này chỉ gồm 2 loại giao tử (hoặc AB và ab, hoặc Ab và aB).'
+                    },
+                    {
+                        question: 'Đặc điểm nổi bật của pha lũy thừa trong quá trình sinh trưởng của quần thể vi khuẩn nuôi cấy không liên tục là:',
+                        options: [
+                            'Số lượng tế bào tăng lên theo cấp số nhân với tốc độ tối đa',
+                            'Số lượng tế bào chưa tăng vì vi khuẩn đang thích nghi với môi trường',
+                            'Số tế bào chết vượt trội so với số tế bào mới sinh ra',
+                            'Tốc độ phân chia giảm dần do cạn kiệt dinh dưỡng'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Sau pha tiềm phát (thích nghi), vi khuẩn bước vào pha lũy thừa khi điều kiện thuận lợi và đã thích ứng.\nBước 2: Quần thể phân chia mạnh mẽ làm số lượng tế bào tăng nhanh theo lũy thừa.'
+                    },
+                    {
+                        question: 'Vi sinh vật quang tự dưỡng sử dụng nguồn cacbon và nguồn năng lượng nào?',
+                        options: [
+                            'Nguồn cacbon là CO₂, nguồn năng lượng là ánh sáng',
+                            'Nguồn cacbon là chất hữu cơ, nguồn năng lượng là ánh sáng',
+                            'Nguồn cacbon là CO₂, nguồn năng lượng là phản ứng oxi hóa chất vô cơ',
+                            'Nguồn cacbon là chất hữu cơ, nguồn năng lượng là chất hữu cơ'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Yếu tố "quang" chỉ nguồn năng lượng là ánh sáng.\nBước 2: Yếu tố "tự dưỡng" chỉ khả năng tổng hợp chất hữu cơ từ nguồn cacbon vô cơ chủ yếu là CO₂.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-van-10-ontap',
+                title: 'Đề ôn tập Ngữ Văn 10 — Thần thoại, Sử thi & Văn bản nghị luận',
+                grade: '10',
+                subject: 'Ngữ Văn',
+                type: 'Đề ôn tập',
+                duration: 30,
+                difficulty: 'Cơ bản',
+                description: 'Rèn luyện nhận diện đặc điểm nhân vật, không gian nghệ thuật trong thần thoại – sử thi và thao tác lập luận nghị luận.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Nhân vật chính trong thần thoại thường có đặc điểm tiêu biểu nào?',
+                        options: [
+                            'Là các vị thần hoặc sinh vật kì ảo có sức mạnh siêu nhiên, mang tính khởi nguyên.',
+                            'Là những người nông dân đời thường trong xã hội đương đại.',
+                            'Là các nhà bác học làm việc trong phòng thí nghiệm.',
+                            'Là nhân vật giải quyết mâu thuẫn sinh hoạt gia đình nhỏ.'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Thần thoại phản ánh nhận thức của người xưa về nguồn gốc vũ trụ, tự nhiên và đời sống.\nBước 2: Nhân vật thường là thần linh hoặc sinh vật kì ảo mang sức mạnh phi thường, có tính khởi nguyên.'
+                    },
+                    {
+                        question: 'Không gian trong sử thi thường mang tính chất nào?',
+                        options: [
+                            'Rộng lớn, mang tính cộng đồng, gắn với những biến cố trọng đại của dân tộc hay bộ tộc.',
+                            'Chật hẹp trong một căn phòng kín.',
+                            'Chỉ diễn ra trong giấc mơ cá nhân.',
+                            'Giới hạn trong một cuộc trò chuyện riêng tư.'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Sử thi kể về những sự kiện lớn lao của cả cộng đồng.\nBước 2: Do đó không gian thường rộng mở, kì vĩ và mang đậm tính cộng đồng.'
+                    },
+                    {
+                        question: 'Trong văn bản nghị luận, luận cứ có chức năng gì?',
+                        options: [
+                            'Là lí lẽ và bằng chứng được đưa ra để làm sáng tỏ và bảo vệ luận điểm.',
+                            'Là tên chương mục trang trí cho văn bản.',
+                            'Là câu cảm thán bộc lộ cảm xúc chủ quan không cần chứng minh.',
+                            'Là danh mục tài liệu tham khảo cuối sách.'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Luận điểm là ý kiến thể hiện tư tưởng, quan điểm của người viết.\nBước 2: Luận cứ là lí lẽ và bằng chứng cụ thể giúp chứng minh, củng cố cho luận điểm.'
+                    },
+                    {
+                        question: 'Biện pháp liệt kê trong văn bản nghị luận có tác dụng gì?',
+                        options: [
+                            'Làm tăng tính cụ thể, toàn diện và nhấn mạnh các khía cạnh của vấn đề.',
+                            'Làm câu văn thiếu tính liên kết.',
+                            'Thay thế hoàn toàn luận điểm chính.',
+                            'Làm suy yếu tính thuyết phục của lập luận.'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Liệt kê sắp xếp nối tiếp các yếu tố cùng loại.\nBước 2: Nhờ vậy nội dung được trình bày đầy đủ, rõ nét và tạo nhịp điệu nhấn mạnh.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-su-10-gk1',
+                title: 'Đề kiểm tra Giữa kỳ 1 Lịch Sử 10 — Sử học & Các nền văn minh cổ đại',
+                grade: '10',
+                subject: 'Lịch Sử',
+                type: 'Giữa kỳ 1',
+                duration: 45,
+                difficulty: 'Cơ bản',
+                description: 'Ôn tập chức năng của sử học, phân loại sử liệu và thành tựu tiêu biểu của văn minh phương Đông cổ đại.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Sử học có những chức năng chủ yếu nào sau đây?',
+                        options: [
+                            'Khoa học và giáo dục (nhận thức quá khứ, rút ra bài học kinh nghiệm và bồi dưỡng phẩm chất).',
+                            'Dự đoán chính xác tuyệt đối mọi sự kiện trong tương lai.',
+                            'Chỉ sưu tầm hiện vật mà không tìm hiểu nguyên nhân.',
+                            'Thay thế hoàn toàn các khoa học tự nhiên.'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Chức năng khoa học giúp khôi phục, giải thích hiện thực lịch sử khách quan.\nBước 2: Chức năng giáo dục rút ra bài học và bồi dưỡng tinh thần yêu nước, nhân văn.'
+                    },
+                    {
+                        question: 'Nền văn minh Ai Cập cổ đại ra đời và phát triển gắn liền với lưu vực con sông nào?',
+                        options: [
+                            'Sông Nin',
+                            'Sông Tigris và Euphrates',
+                            'Sông Ấn',
+                            'Sông Hoàng Hà'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Lưu vực sông Nin có mùa lũ bồi đắp phù sa màu mỡ, thuận lợi cho trồng trọt.\nBước 2: Đây là cái nôi hình thành nên nền văn minh Ai Cập cổ đại rực rỡ.'
+                    },
+                    {
+                        question: 'Cư dân Lưỡng Hà cổ đại đã sáng tạo ra loại chữ viết nào?',
+                        options: [
+                            'Chữ hình nêm',
+                            'Chữ tượng hình trên giấy papyrus',
+                            'Chữ giáp cốt trên mai rùa',
+                            'Chữ cái Latinh'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Người Lưỡng Hà dùng que vót nhọn viết lên các phiến đất sét mềm rồi đem phơi hoặc nung.\nBước 2: Các nét khắc có đầu to đuôi nhọn giống chiếc nêm nên gọi là chữ hình nêm.'
+                    },
+                    {
+                        question: 'Công trình kiến trúc tiêu biểu gắn liền với văn minh Ai Cập cổ đại là:',
+                        options: [
+                            'Các kim tự tháp và quần thể đền đài',
+                            'Vạn Lý Trường Thành',
+                            'Đấu trường La Mã Colosseum',
+                            'Tháp nghiêng Pisa'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Kim tự tháp là lăng mộ của các Pharaon ở Ai Cập cổ đại.\nBước 2: Công trình phản ánh trình độ toán học, xây dựng và tổ chức xã hội cao.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-ly-11-ck1',
+                title: 'Đề thi Cuối kỳ 1 Vật Lý 11 — Dao động điều hòa & Sóng cơ',
+                grade: '11',
+                subject: 'Vật Lý',
+                type: 'Cuối kỳ 1',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Luyện tập các đại lượng đặc trưng của dao động điều hòa, con lắc lò xo, con lắc đơn và công thức truyền sóng cơ.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Một chất điểm dao động điều hòa có phương trình x = 8cos(2πt - π/4) (cm). Biên độ và pha ban đầu lần lượt là:',
+                        options: [
+                            '8 cm và -π/4 rad',
+                            '8 cm và π/4 rad',
+                            '4 cm và -π/4 rad',
+                            '2π cm và -π/4 rad'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Đối chiếu phương trình đã cho với dạng chuẩn x = Acos(ωt + φ).\nBước 2: Ta xác định được biên độ A = 8 cm và pha ban đầu φ = -π/4 rad.'
+                    },
+                    {
+                        question: 'Tần số góc ω của con lắc lò xo gồm vật nhỏ khối lượng m gắn vào lò xo có độ cứng k (bỏ qua ma sát) là:',
+                        options: [
+                            'ω = √(k/m)',
+                            'ω = √(m/k)',
+                            'ω = 2π√(k/m)',
+                            'ω = k/m'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Lực kéo về F = -kx = ma => a = -(k/m)x.\nBước 2: So sánh với a = -ω²x suy ra ω = √(k/m) (rad/s).'
+                    },
+                    {
+                        question: 'Một sóng cơ truyền trên mặt nước có bước sóng λ = 6 cm và tần số f = 5 Hz. Tốc độ truyền sóng v là:',
+                        options: [
+                            '30 cm/s',
+                            '1,2 cm/s',
+                            '11 cm/s',
+                            '0,83 cm/s'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Áp dụng công thức liên hệ giữa tốc độ truyền sóng, bước sóng và tần số: v = λ · f.\nBước 2: Thay số: v = 6 · 5 = 30 cm/s.'
+                    },
+                    {
+                        question: 'Trong dao động điều hòa của con lắc đơn (góc nhỏ, bỏ qua ma sát), khi vật đi từ vị trí biên về vị trí cân bằng thì:',
+                        options: [
+                            'Tốc độ tăng dần, động năng tăng và thế năng giảm',
+                            'Tốc độ giảm dần, động năng giảm và thế năng tăng',
+                            'Cả động năng và thế năng đều tăng',
+                            'Cơ năng giảm dần theo thời gian'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Từ vị trí biên về vị trí cân bằng, vật chuyển động nhanh dần nên tốc độ và động năng tăng.\nBước 2: Độ cao so với mốc thế năng giảm nên thế năng giảm, còn cơ năng được bảo toàn.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-hoa-11-ck2',
+                title: 'Đề thi Cuối kỳ 2 Hóa Học 11 — Hiđrocacbon, Ancol & Dẫn xuất halogen',
+                grade: '11',
+                subject: 'Hóa Học',
+                type: 'Cuối kỳ 2',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Ôn tập công thức chung, gọi tên thay thế IUPAC và phản ứng đặc trưng của anken, ancol và dẫn xuất halogen.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Công thức phân tử chung của dãy đồng đẳng anken (mạch hở, một liên kết đôi C=C) là:',
+                        options: [
+                            'CₙH₂ₙ (n ≥ 2)',
+                            'CₙH₂ₙ₊₂ (n ≥ 1)',
+                            'CₙH₂ₙ₋₂ (n ≥ 2)',
+                            'CₙH₂ₙ₋₆ (n ≥ 6)'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Anken mạch hở chứa một liên kết đôi C=C (độ bất bão hòa k = 1).\nBước 2: Công thức chung là CₙH₂ₙ với điều kiện n ≥ 2.'
+                    },
+                    {
+                        question: 'Tên thay thế (IUPAC) của hợp chất hữu cơ có công thức cấu tạo CH₃–CH(CH₃)–CH₂–CH₃ là:',
+                        options: [
+                            '2-metylbutan',
+                            '3-metylbutan',
+                            '2-etylpropan',
+                            'Pentan'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Chọn mạch chính dài nhất gồm 4 nguyên tử cacbon (butan).\nBước 2: Đánh số từ đầu gần nhánh metyl hơn (C số 2) => tên gọi là 2-metylbutan.'
+                    },
+                    {
+                        question: 'Phản ứng hóa học đặc trưng của anken là:',
+                        options: [
+                            'Phản ứng cộng (cộng H₂, cộng Br₂, cộng HX...)',
+                            'Phản ứng thủy phân trong môi trường kiềm',
+                            'Phản ứng tráng gương',
+                            'Phản ứng tách oxi tạo muối'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Trong liên kết đôi C=C có một liên kết π kém bền, dễ bị phá vỡ.\nBước 2: Do đó anken dễ tham gia các phản ứng cộng vào liên kết đôi.'
+                    },
+                    {
+                        question: 'Đun nóng C₂H₅OH với H₂SO₄ đặc ở 170°C thu được chất khí nào?',
+                        options: [
+                            'C₂H₄ (etilen)',
+                            'C₂H₂ (axetilen)',
+                            'CH₄ (metan)',
+                            'C₂H₆ (etan)'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Ở 170°C với H₂SO₄ đặc, ancol etylic bị tách nước nội phân tử.\nBước 2: Phương trình: C₂H₅OH --(H₂SO₄ đặc, 170°C)--> C₂H₄ + H₂O, thu được khí etilen (C₂H₄).'
+                    }
+                ]
+            },
+            {
+                id: 'sample-toan-11-gk1',
+                title: 'Đề kiểm tra Giữa kỳ 1 Toán 11 — Hàm số lượng giác & Dãy số',
+                grade: '11',
+                subject: 'Toán Học',
+                type: 'Giữa kỳ 1',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Luyện tập tập xác định hàm số lượng giác, giải phương trình lượng giác cơ bản, cấp số cộng và cấp số nhân.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Tập xác định của hàm số y = cot(x) là:',
+                        options: [
+                            'ℝ \\ {kπ | k ∈ ℤ}',
+                            'ℝ \\ {π/2 + kπ | k ∈ ℤ}',
+                            '[-1; 1]',
+                            'ℝ'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Hàm số y = cot(x) = cos(x)/sin(x) xác định khi sin(x) ≠ 0.\nBước 2: sin(x) ≠ 0 ⇔ x ≠ kπ (k ∈ ℤ), suy ra tập xác định là ℝ \\ {kπ | k ∈ ℤ}.'
+                    },
+                    {
+                        question: 'Cho cấp số cộng (uₙ) có số hạng đầu u₁ = -2 và công sai d = 3. Giá trị của u₆ là:',
+                        options: [
+                            '13',
+                            '16',
+                            '10',
+                            '-17'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Công thức số hạng tổng quát của cấp số cộng: uₙ = u₁ + (n - 1)d.\nBước 2: Thay u₁ = -2, d = 3, n = 6 ta có: u₆ = -2 + (6 - 1)·3 = -2 + 15 = 13.'
+                    },
+                    {
+                        question: 'Nghiệm của phương trình sin(x) = 1/2 trên khoảng (0; π/2) là:',
+                        options: [
+                            'x = π/6',
+                            'x = π/3',
+                            'x = π/4',
+                            'x = 5π/6'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Xét giá trị lượng giác trên khoảng (0; π/2).\nBước 2: Vì sin(π/6) = 1/2 nên nghiệm trên khoảng đã cho là x = π/6.'
+                    },
+                    {
+                        question: 'Cho cấp số nhân (uₙ) có u₁ = 3 và công bội q = 2. Số hạng u₄ bằng:',
+                        options: [
+                            '24',
+                            '12',
+                            '48',
+                            '9'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Công thức số hạng tổng quát cấp số nhân: uₙ = u₁ · qⁿ⁻¹.\nBước 2: Thay u₁ = 3, q = 2, n = 4 => u₄ = 3 · 2³ = 3 · 8 = 24.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-anh-11-ontap',
+                title: 'Đề ôn tập Tiếng Anh 11 — Healthy Lifestyle & Global Issues',
+                grade: '11',
+                subject: 'Tiếng Anh',
+                type: 'Đề ôn tập',
+                duration: 30,
+                difficulty: 'Cơ bản',
+                description: 'Ôn luyện từ vựng, mệnh đề phân từ hoàn thành, thì hiện tại đơn và cấu trúc chỉ mục đích trong Tiếng Anh 11.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Getting enough sleep and eating a balanced diet are essential to ______ good health.',
+                        options: [
+                            'maintain',
+                            'ignore',
+                            'delay',
+                            'waste'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Xét nghĩa của các động từ: maintain (duy trì), ignore (phớt lờ), delay (trì hoãn), waste (lãng phí).\nBước 2: Ngủ đủ giấc và ăn uống cân bằng giúp duy trì sức khỏe tốt => chọn maintain.'
+                    },
+                    {
+                        question: 'Having ______ in a crowded city for ten years, Minh decided to move to the countryside for cleaner air.',
+                        options: [
+                            'lived',
+                            'living',
+                            'live',
+                            'to live'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Nhận diện cấu trúc mệnh đề phân từ hoàn thành: Having + V3/ed.\nBước 2: Động từ "live" theo quy tắc có dạng quá khứ phân từ là "lived".'
+                    },
+                    {
+                        question: 'Deforestation ______ habitats for many endangered species around the world.',
+                        options: [
+                            'destroys',
+                            'destroyed',
+                            'is destroying',
+                            'has destroyed'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Câu diễn tả một thực tế, quy luật phổ biến.\nBước 2: Chủ ngữ "Deforestation" là danh từ không đếm được (chia số ít) ở thì hiện tại đơn => destroys.'
+                    },
+                    {
+                        question: 'The government introduced strict regulations ______ carbon emissions from factories.',
+                        options: [
+                            'to cut',
+                            'cut',
+                            'cutting',
+                            'having cut'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Xác định mục đích của việc ban hành quy định nghiêm ngặt.\nBước 2: Dùng động từ nguyên mẫu có "to" (to cut) để chỉ mục đích.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-toan-12-gk1',
+                title: 'Đề kiểm tra Giữa kỳ 1 Toán 12 — Ứng dụng đạo hàm & Hình học tọa độ Oxyz',
+                grade: '12',
+                subject: 'Toán Học',
+                type: 'Giữa kỳ 1',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Ôn tập xét tính đơn điệu, tiệm cận của đồ thị hàm số và tích vô hướng của hai vectơ trong không gian Oxyz.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Cho hàm số y = x³ - 3x² + 2. Hàm số nghịch biến trên khoảng nào sau đây?',
+                        options: [
+                            '(0; 2)',
+                            '(-∞; 0)',
+                            '(2; +∞)',
+                            '(-1; 3)'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Tính đạo hàm y\' = 3x² - 6x = 3x(x - 2).\nBước 2: Xét dấu y\' < 0 ⇔ x(x - 2) < 0 ⇔ 0 < x < 2. Vậy hàm số nghịch biến trên khoảng (0; 2).'
+                    },
+                    {
+                        question: 'Đồ thị hàm số y = (2x + 1) / (x - 1) có đường tiệm cận đứng là:',
+                        options: [
+                            'x = 1',
+                            'y = 2',
+                            'x = -1/2',
+                            'y = 1'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Giải phương trình mẫu thức bằng 0: x - 1 = 0 ⇔ x = 1.\nBước 2: Tại x = 1, tử thức 2(1) + 1 = 3 ≠ 0 nên đường thẳng x = 1 là tiệm cận đứng.'
+                    },
+                    {
+                        question: 'Trong không gian Oxyz, cho hai vectơ a⃗ = (2; -1; 3) và b⃗ = (-1; 4; 2). Tích vô hướng a⃗ · b⃗ bằng:',
+                        options: [
+                            '0',
+                            '6',
+                            '-2',
+                            '11'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Áp dụng công thức tích vô hướng trong Oxyz: a⃗ · b⃗ = x₁x₂ + y₁y₂ + z₁z₂.\nBước 2: Tính a⃗ · b⃗ = 2·(-1) + (-1)·4 + 3·2 = -2 - 4 + 6 = 0.'
+                    },
+                    {
+                        question: 'Đồ thị hàm số y = (2x + 3) / (x + 1) có đường tiệm cận ngang là:',
+                        options: [
+                            'y = 2',
+                            'x = -1',
+                            'y = 3',
+                            'x = 2'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Tính giới hạn của hàm số khi x → ±∞: lim_{x → ±∞} (2x + 3)/(x + 1) = 2/1 = 2.\nBước 2: Do đó đường thẳng y = 2 là tiệm cận ngang của đồ thị hàm số.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-sinh-12-ontap',
+                title: 'Đề ôn tập Sinh Học 12 — Di truyền phân tử, Nhiễm sắc thể & Tiến hóa',
+                grade: '12',
+                subject: 'Sinh Học',
+                type: 'Đề ôn tập',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Củng cố cơ chế nhân đôi DNA, mã di truyền trên mARN, đột biến cấu trúc nhiễm sắc thể và chọn lọc tự nhiên.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Trong quá trình nhân đôi DNA ở sinh vật nhân thực, enzim nào thực hiện tổng hợp mạch mới theo chiều 5\' → 3\'?',
+                        options: [
+                            'DNA polimeraza',
+                            'Helicaza',
+                            'Ligaza',
+                            'ARN polimeraza'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Enzim helicaza tách hai mạch đơn của DNA; enzim ligaza nối các đoạn Okazaki.\nBước 2: Enzim DNA polimeraza trực tiếp tổng hợp mạch polynucleotide mới theo chiều 5\' → 3\'.'
+                    },
+                    {
+                        question: 'Bộ ba mã mở đầu trên phân tử mARN ở sinh vật nhân thực thường là:',
+                        options: [
+                            '5\' AUG 3\'',
+                            '5\' UAA 3\'',
+                            '5\' UAG 3\'',
+                            '5\' UGA 3\''
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Các bộ ba 5\' UAA 3\', 5\' UAG 3\', 5\' UGA 3\' là các bộ ba kết thúc.\nBước 2: Bộ ba 5\' AUG 3\' là codon mở đầu quá trình dịch mã.'
+                    },
+                    {
+                        question: 'Dạng đột biến cấu trúc nhiễm sắc thể nào làm tăng số lượng bản sao của gen trên một nhiễm sắc thể?',
+                        options: [
+                            'Lặp đoạn nhiễm sắc thể',
+                            'Mất đoạn nhiễm sắc thể',
+                            'Đảo đoạn nhiễm sắc thể',
+                            'Chuyển đoạn trên cùng một nhiễm sắc thể'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Lặp đoạn làm một đoạn nhiễm sắc thể lặp lại một hay nhiều lần.\nBước 2: Điều này làm tăng số lượng gen trên đoạn đó, từ đó có thể tăng cường độ biểu hiện tính trạng.'
+                    },
+                    {
+                        question: 'Theo thuyết tiến hóa hiện đại, nhân tố nào quy định chiều hướng tiến hóa của quần thể?',
+                        options: [
+                            'Chọn lọc tự nhiên',
+                            'Đột biến ngẫu nhiên',
+                            'Giao phối không ngẫu nhiên',
+                            'Các yếu tố ngẫu nhiên'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Đột biến cung cấp nguồn biến dị sơ cấp vô hướng.\nBước 2: Chọn lọc tự nhiên sàng lọc và tích lũy các biến dị có lợi, quy định chiều hướng tiến hóa.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-su-12-ck1',
+                title: 'Đề thi Cuối kỳ 1 Lịch Sử 12 — Thế giới sau Chiến tranh Lạnh & Lịch sử Việt Nam',
+                grade: '12',
+                subject: 'Lịch Sử',
+                type: 'Cuối kỳ 1',
+                duration: 45,
+                difficulty: 'Trung bình',
+                description: 'Ôn tập sự sụp đổ trật tự hai cực I-an-ta, Hiệp định Pari năm 1973, công cuộc Đổi mới 1986 và hội nhập quốc tế.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Sự kiện nào đánh dấu sự sụp đổ của trật tự hai cực I-an-ta?',
+                        options: [
+                            'Sự tan rã của Liên bang Cộng hòa Xã hội chủ nghĩa Xô viết năm 1991',
+                            'Hiệp ước Vác-sa-va ra đời năm 1955',
+                            'Hội nghị I-an-ta diễn ra tháng 2/1945',
+                            'Cách mạng Cuba thành công năm 1959'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Trật tự hai cực I-an-ta hình thành gắn với hai siêu cường Xô - Mỹ sau Chiến tranh thế giới thứ hai.\nBước 2: Tháng 12/1991, Liên Xô tan rã, trật tự hai cực sụp đổ và thế giới chuyển sang xu thế đa cực.'
+                    },
+                    {
+                        question: 'Hiệp định Pari về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam được kí kết vào năm nào?',
+                        options: [
+                            '1973',
+                            '1954',
+                            '1968',
+                            '1975'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Nhớ lại mốc thời gian đấu tranh ngoại giao trong kháng chiến chống Mỹ, cứu nước.\nBước 2: Hiệp định Pari được kí kết ngày 27/01/1973, góp phần tạo thời cơ giải phóng hoàn toàn miền Nam.'
+                    },
+                    {
+                        question: 'Công cuộc Đổi mới toàn diện đất nước ở Việt Nam được khởi xướng tại Đại hội đại biểu toàn quốc lần thứ mấy của Đảng?',
+                        options: [
+                            'Đại hội VI (12/1986)',
+                            'Đại hội IV (12/1976)',
+                            'Đại hội V (3/1982)',
+                            'Đại hội VII (6/1991)'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Xác định mốc khởi đầu đường lối Đổi mới đất nước.\nBước 2: Đại hội đại biểu toàn quốc lần thứ VI (tháng 12/1986) đã đề ra đường lối Đổi mới toàn diện.'
+                    },
+                    {
+                        question: 'Việt Nam chính thức trở thành thành viên thứ 150 của Tổ chức Thương mại Thế giới (WTO) vào năm nào?',
+                        options: [
+                            '2007',
+                            '1995',
+                            '2000',
+                            '2015'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Nhớ lại tiến trình hội nhập kinh tế quốc tế của Việt Nam.\nBước 2: Tháng 01/2007, Việt Nam chính thức gia nhập WTO, mở rộng cơ hội giao thương toàn cầu.'
+                    }
+                ]
+            },
+            {
+                id: 'sample-cn-12-ontap',
+                title: 'Đề ôn tập Công Nghệ 12 — Kĩ thuật điện, Điện tử & Điều khiển tự động',
+                grade: '12',
+                subject: 'Công Nghệ',
+                type: 'Đề ôn tập',
+                duration: 45,
+                difficulty: 'Cơ bản',
+                description: 'Ôn tập công suất tác dụng mạch xoay chiều, transistor, nguyên lí máy biến áp và ưu điểm điều khiển tự động.',
+                isCustom: false,
+                questions: [
+                    {
+                        question: 'Trong mạch điện xoay chiều một pha, đại lượng nào đặc trưng cho khả năng sinh công của dòng điện xoay chiều?',
+                        options: [
+                            'Công suất tác dụng (P)',
+                            'Điện trở thuần (R)',
+                            'Tần số góc (ω)',
+                            'Pha ban đầu (φ)'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Xác định đại lượng phản ánh phần năng lượng điện chuyển hóa thành cơ năng, nhiệt năng, quang năng có ích.\nBước 2: Đó chính là công suất tác dụng P (đơn vị W).'
+                    },
+                    {
+                        question: 'Linh kiện bán dẫn nào có khả năng khuếch đại tín hiệu điện hoặc hoạt động như một khóa điện tử?',
+                        options: [
+                            'Transistor (Tranzito)',
+                            'Điện trở cố định',
+                            'Cầu chì dây chảy',
+                            'Công tắc cơ khí'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Nhận diện linh kiện bán dẫn có cực điều khiển.\nBước 2: Transistor là linh kiện bán dẫn quan trọng dùng khuếch đại tín hiệu hoặc đóng/ngắt mạch điện.'
+                    },
+                    {
+                        question: 'Máy biến áp một pha hoạt động dựa trên hiện tượng vật lí nào?',
+                        options: [
+                            'Hiện tượng cảm ứng điện từ',
+                            'Hiện tượng quang điện ngoài',
+                            'Hiện tượng khúc xạ ánh sáng',
+                            'Hiện tượng cộng hưởng cơ học'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Dòng điện xoay chiều ở cuộn sơ cấp tạo từ thông biến thiên qua lõi thép.\nBước 2: Từ thông biến thiên xuyên qua cuộn thứ cấp sinh ra suất điện động cảm ứng.'
+                    },
+                    {
+                        question: 'Ưu điểm nổi bật của hệ thống điều khiển tự động trong sản xuất hiện đại là:',
+                        options: [
+                            'Tăng năng suất, độ chính xác và giảm rủi ro cho con người ở môi trường nặng nhọc/độc hại',
+                            'Không cần bảo trì hay kiểm tra trong suốt quá trình vận hành',
+                            'Hoạt động mà không cần nguồn năng lượng',
+                            'Chỉ áp dụng cho sản xuất thủ công đơn chiếc'
+                        ],
+                        correctIndex: 0,
+                        explanation: 'Bước 1: Điều khiển tự động giúp duy trì thông số ổn định, chính xác.\nBước 2: Nhờ đó nâng cao năng suất, chất lượng sản phẩm và bảo đảm an toàn lao động.'
+                    }
+                ]
+            }
+        ];
+
+        // --- TRẠNG THÁI RUNTIME ---
+        let exams = [];
+        let authState = {
+            pinHash: null,
+            isAuthorUnlocked: false
+        };
+
+        let currentViewerExam = null;
+        let viewerShowAllAnswers = false;
+        let viewerPerQuestionRevealed = {};
+
+        let practiceSession = {
+            exam: null,
+            answers: {},
+            remainingSeconds: 0,
+            totalSeconds: 0,
+            timerId: null,
+            submitted: false
+        };
+
+        // --- KHỞI TẠO ỨNG DỤNG ---
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAuthorAuthState();
+            loadAllExams();
+            renderGradePills();
+            renderSubjectPills();
+            bindFilterEvents();
+            bindKeyboardShortcuts();
+            applyAuthorRoleUI();
+            renderExamCatalog();
+            handleSharedExamFromHash();
+            safeRenderIcons();
+        });
+
+        function safeRenderIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try {
+                    window.lucide.createIcons();
+                } catch (err) {
+                    console.warn('Lỗi render biểu tượng Lucide:', err);
+                }
+            }
+        }
+
+        // --- BĂM MÃ PIN SHA-256 + FALLBACK HỖ TRỢ ĐỘ DÀI 4–30 KÝ TỰ ---
+        function fallbackPinDigest(saltedText) {
+            let h1 = 0x811c9dc5;
+            let h2 = 0x01000193;
+            let h3 = 0x9e3779b9;
+            let h4 = 0x85ebca6b;
+            for (let i = 0; i < saltedText.length; i += 1) {
+                const code = saltedText.charCodeAt(i);
+                h1 = Math.imul(h1 ^ code, 0x01000193);
+                h2 = Math.imul(h2 ^ (code + i * 13), 0x85ebca6b);
+                h3 = Math.imul(h3 ^ (code * 31 + i), 0xc2b2ae35);
+                h4 ^= (code << (i % 16)) | (code >>> (16 - (i % 16)));
+                h4 = Math.imul(h4, 0x27d4eb2f);
+            }
+            const part = (n) => (n >>> 0).toString(16).padStart(8, '0');
+            return `fb256:${part(h1)}${part(h2)}${part(h3)}${part(h4)}`;
+        }
+
+        async function hashPin(pinValue) {
+            const salted = `${PIN_SALT}::${String(pinValue)}`;
+            if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+                try {
+                    const encoded = new TextEncoder().encode(salted);
+                    const buffer = await window.crypto.subtle.digest('SHA-256', encoded);
+                    const hex = Array.from(new Uint8Array(buffer))
+                        .map(b => b.toString(16).padStart(2, '0'))
+                        .join('');
+                    return `sha256:${hex}`;
+                } catch (err) {
+                    console.warn('Dùng hàm băm dự phòng do crypto.subtle không khả dụng:', err);
+                }
+            }
+            return fallbackPinDigest(salted);
+        }
+
+        function isValidPinLength(pin) {
+            return typeof pin === 'string' && pin.length >= MIN_PIN_LENGTH && pin.length <= MAX_PIN_LENGTH;
+        }
+
+        function loadAuthorAuthState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_AUTH_KEY);
+                if (!raw) {
+                    authState.pinHash = null;
+                    authState.isAuthorUnlocked = false;
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                const storedHash = typeof parsed.pinHash === 'string' && parsed.pinHash.trim()
+                    ? parsed.pinHash.trim()
+                    : null;
+                authState.pinHash = storedHash;
+                authState.isAuthorUnlocked = storedHash ? Boolean(parsed.isAuthorUnlocked) : false;
+            } catch (err) {
+                console.error('Lỗi tải trạng thái xác thực tác giả:', err);
+                authState.pinHash = null;
+                authState.isAuthorUnlocked = false;
+            }
+        }
+
+        function persistAuthorAuthState() {
+            try {
+                localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify({
+                    pinHash: authState.pinHash,
+                    isAuthorUnlocked: Boolean(authState.pinHash && authState.isAuthorUnlocked)
+                }));
+            } catch (err) {
+                console.error('Lỗi lưu trạng thái xác thực tác giả:', err);
+            }
+        }
+
+        function applyAuthorRoleUI() {
+            const hasPin = Boolean(authState.pinHash);
+            const unlocked = Boolean(hasPin && authState.isAuthorUnlocked);
+
+            const badge = document.getElementById('role-mode-badge');
+            const quickLockBtn = document.getElementById('quick-lock-btn');
+            const modalBtnLabel = document.getElementById('author-modal-btn-label');
+            const headerCreateBtn = document.getElementById('header-create-btn');
+            const heroCreateBtn = document.getElementById('hero-create-btn');
+            const heroExportBtn = document.getElementById('hero-export-btn');
+            const heroImportLabel = document.getElementById('hero-import-label');
+            const studentNotice = document.getElementById('student-mode-notice');
+
+            if (unlocked) {
+                badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 transition flex items-center gap-1.5';
+                badge.innerHTML = `<i data-lucide="shield-check" class="w-3.5 h-3.5"></i><span>Chế độ Tác giả (Chỉ mình tôi)</span>`;
+                quickLockBtn.classList.remove('hidden');
+                modalBtnLabel.textContent = 'Đổi PIN / Khóa';
+                headerCreateBtn.classList.remove('hidden');
+                heroCreateBtn.classList.remove('hidden');
+                heroExportBtn.classList.remove('hidden');
+                heroImportLabel.classList.remove('hidden');
+                studentNotice.classList.add('hidden');
+            } else {
+                badge.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 transition flex items-center gap-1.5';
+                badge.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5"></i><span>Chế độ Học sinh (Chỉ xem & làm bài)</span>`;
+                quickLockBtn.classList.add('hidden');
+                modalBtnLabel.textContent = hasPin ? 'Mở khóa Tác giả' : 'Thiết lập PIN';
+                headerCreateBtn.classList.add('hidden');
+                heroCreateBtn.classList.add('hidden');
+                heroExportBtn.classList.add('hidden');
+                heroImportLabel.classList.add('hidden');
+                studentNotice.classList.remove('hidden');
+                closeCreateModal();
+            }
+
+            safeRenderIcons();
+        }
+
+        function openAuthorLockModal() {
+            const modal = document.getElementById('author-lock-modal');
+            const statusBox = document.getElementById('author-modal-status-box');
+            const setupSection = document.getElementById('setup-pin-section');
+            const unlockSection = document.getElementById('unlock-pin-section');
+            const manageSection = document.getElementById('manage-author-section');
+
+            document.getElementById('setup-pin-input').value = '';
+            document.getElementById('unlock-pin-input').value = '';
+            document.getElementById('current-pin-input').value = '';
+            document.getElementById('change-pin-input').value = '';
+
+            setupSection.classList.add('hidden');
+            unlockSection.classList.add('hidden');
+            manageSection.classList.add('hidden');
+
+            const hasPin = Boolean(authState.pinHash);
+            const unlocked = Boolean(hasPin && authState.isAuthorUnlocked);
+
+            if (!hasPin) {
+                statusBox.className = 'p-3.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-950 text-xs sm:text-sm space-y-1';
+                statusBox.innerHTML = `<p class="font-bold">Chưa có mã PIN / mật khẩu tác giả</p><p>Hiện đang ở <strong>Chế độ Học sinh (Chỉ xem & làm bài)</strong>. Hãy đặt mã PIN / mật khẩu (4–30 ký tự) bên dưới để mở khóa quyền Tác giả.</p>`;
+                setupSection.classList.remove('hidden');
+            } else if (unlocked) {
+                statusBox.className = 'p-3.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-950 text-xs sm:text-sm space-y-1';
+                statusBox.innerHTML = `<p class="font-bold">Đang hoạt động: Chế độ Tác giả (Chỉ mình tôi)</p><p>Bạn có thể tạo đề, xóa đề tự tạo, xuất/nhập JSON, đổi mã PIN / mật khẩu (4–30 ký tự) hoặc khóa nhanh sang Chế độ Học sinh.</p>`;
+                manageSection.classList.remove('hidden');
+            } else {
+                statusBox.className = 'p-3.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-950 text-xs sm:text-sm space-y-1';
+                statusBox.innerHTML = `<p class="font-bold">Đang khóa: Chế độ Học sinh (Chỉ xem & làm bài)</p><p>Nhập mã PIN / mật khẩu hiện tại (4–30 ký tự) để mở khóa Chế độ Tác giả.</p>`;
+                unlockSection.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeRenderIcons();
+        }
+
+        function closeAuthorLockModal() {
+            const modal = document.getElementById('author-lock-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function setupInitialAuthorPin() {
+            if (authState.pinHash) {
+                showToast('Mã PIN đã tồn tại. Vui lòng mở khóa hoặc đổi mã PIN hiện tại.', 'info');
+                openAuthorLockModal();
+                return;
+            }
+            const pin = document.getElementById('setup-pin-input').value.trim();
+            if (!isValidPinLength(pin)) {
+                showToast(`Mã PIN / mật khẩu phải có độ dài từ ${MIN_PIN_LENGTH} đến ${MAX_PIN_LENGTH} ký tự.`, 'error');
+                return;
+            }
+            authState.pinHash = await hashPin(pin);
+            authState.isAuthorUnlocked = true;
+            persistAuthorAuthState();
+            closeAuthorLockModal();
+            applyAuthorRoleUI();
+            renderExamCatalog();
+            showToast('Đã lưu mã PIN và mở khóa Chế độ Tác giả!', 'success');
+        }
+
+        async function unlockAuthorModeWithPin() {
+            if (!authState.pinHash) {
+                openAuthorLockModal();
+                return;
+            }
+            const pin = document.getElementById('unlock-pin-input').value.trim();
+            if (!isValidPinLength(pin)) {
+                showToast(`Mã PIN / mật khẩu phải có từ ${MIN_PIN_LENGTH} đến ${MAX_PIN_LENGTH} ký tự.`, 'error');
+                return;
+            }
+            const digest = await hashPin(pin);
+            if (digest !== authState.pinHash) {
+                showToast('Mã PIN / mật khẩu không chính xác.', 'error');
+                return;
+            }
+            authState.isAuthorUnlocked = true;
+            persistAuthorAuthState();
+            closeAuthorLockModal();
+            applyAuthorRoleUI();
+            renderExamCatalog();
+            showToast('Đã mở khóa Chế độ Tác giả!', 'success');
+        }
+
+        async function changeAuthorPin() {
+            if (!authState.isAuthorUnlocked || !authState.pinHash) {
+                showToast('Vui lòng mở khóa Chế độ Tác giả trước khi đổi mã PIN.', 'error');
+                return;
+            }
+            const currentPin = document.getElementById('current-pin-input').value.trim();
+            const newPin = document.getElementById('change-pin-input').value.trim();
+
+            if (!isValidPinLength(currentPin)) {
+                showToast(`Vui lòng nhập mã PIN hiện tại hợp lệ (${MIN_PIN_LENGTH}–${MAX_PIN_LENGTH} ký tự).`, 'error');
+                return;
+            }
+            const currentDigest = await hashPin(currentPin);
+            if (currentDigest !== authState.pinHash) {
+                showToast('Mã PIN hiện tại không đúng.', 'error');
+                return;
+            }
+            if (!isValidPinLength(newPin)) {
+                showToast(`Mã PIN mới phải có từ ${MIN_PIN_LENGTH} đến ${MAX_PIN_LENGTH} ký tự.`, 'error');
+                return;
+            }
+
+            authState.pinHash = await hashPin(newPin);
+            persistAuthorAuthState();
+            document.getElementById('current-pin-input').value = '';
+            document.getElementById('change-pin-input').value = '';
+            showToast('Đã cập nhật mã PIN / mật khẩu Tác giả thành công!', 'success');
+        }
+
+        function lockToStudentMode() {
+            authState.isAuthorUnlocked = false;
+            persistAuthorAuthState();
+            closeCreateModal();
+            closeAuthorLockModal();
+            applyAuthorRoleUI();
+            renderExamCatalog();
+            showToast('Đã khóa sang Chế độ Học sinh (Chỉ xem & làm bài).', 'info');
+        }
+
+        function ensureAuthorUnlocked(actionText) {
+            if (authState.pinHash && authState.isAuthorUnlocked) return true;
+            const hint = authState.pinHash
+                ? 'Vui lòng nhập mã PIN để mở khóa Chế độ Tác giả.'
+                : `Vui lòng thiết lập mã PIN (${MIN_PIN_LENGTH}–${MAX_PIN_LENGTH} ký tự) để dùng Chế độ Tác giả.`;
+            showToast(`Không thể ${actionText} ở Chế độ Học sinh. ${hint}`, 'error');
+            openAuthorLockModal();
+            return false;
+        }
+
+        function handleCreateButtonClick() {
+            if (!ensureAuthorUnlocked('tạo hoặc nhập đề thi')) return;
+            openCreateModal();
+        }
+
+        function handleExportJSONClick() {
+            if (!ensureAuthorUnlocked('xuất dữ liệu JSON')) return;
+            exportExamsJSON();
+        }
+
+        // --- CHUẨN HÓA DỮ LIỆU ĐỀ THI (SANITIZE SCHEMA) ---
+        function normalizeGrade(rawGrade) {
+            const cleaned = String(rawGrade ?? '').trim().replace(/^l[ớo]p\s*/i, '');
+            return GRADES.includes(cleaned) ? cleaned : '10';
+        }
+
+        function normalizeSubject(rawSubject) {
+            const val = String(rawSubject || '').trim();
+            return SUBJECTS.includes(val) ? val : 'Toán Học';
+        }
+
+        function normalizeExamType(rawType) {
+            const val = String(rawType || '').trim();
+            return EXAM_TYPES.includes(val) ? val : 'Đề ôn tập';
+        }
+
+        function normalizeDifficulty(rawDifficulty) {
+            const val = String(rawDifficulty || '').trim();
+            return DIFFICULTIES.includes(val) ? val : 'Trung bình';
+        }
+
+        function sanitizeExamSchema(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+
+            const title = typeof raw.title === 'string' && raw.title.trim()
+                ? raw.title.trim()
+                : 'Đề thi THPT';
+            const grade = normalizeGrade(raw.grade);
+            const subject = normalizeSubject(raw.subject);
+            const type = normalizeExamType(raw.type);
+            const difficulty = normalizeDifficulty(raw.difficulty);
+            const parsedDuration = Number.parseInt(raw.duration, 10);
+            const duration = Number.isFinite(parsedDuration)
+                ? Math.min(240, Math.max(5, parsedDuration))
+                : 45;
+            const description = typeof raw.description === 'string' && raw.description.trim()
+                ? raw.description.trim()
+                : `Đề ôn tập môn ${subject} — Lớp ${grade} (${type}).`;
+
+            const rawQuestions = Array.isArray(raw.questions) ? raw.questions : [];
+            const validQuestions = rawQuestions
+                .map(q => {
+                    if (!q || typeof q !== 'object') return null;
+                    const qText = typeof q.question === 'string' ? q.question.trim() : '';
+                    const opts = Array.isArray(q.options)
+                        ? q.options.map(o => (typeof o === 'string' ? o.trim() : '')).filter(Boolean)
+                        : [];
+                    if (!qText || opts.length < 2) return null;
+
+                    const fourOpts = opts.slice(0, 4);
+                    while (fourOpts.length < 4) {
+                        fourOpts.push(`Lựa chọn ${String.fromCharCode(65 + fourOpts.length)}`);
+                    }
+
+                    let correctIndex = Number.parseInt(q.correctIndex, 10);
+                    if (!Number.isFinite(correctIndex) || correctIndex < 0 || correctIndex >= fourOpts.length) {
+                        correctIndex = 0;
+                    }
+
+                    const explanation = typeof q.explanation === 'string' ? q.explanation.trim() : '';
+                    return {
+                        question: qText,
+                        options: fourOpts,
+                        correctIndex,
+                        explanation
+                    };
+                })
+                .filter(Boolean);
+
+            if (validQuestions.length === 0) return null;
+
+            return {
+                id: typeof raw.id === 'string' && raw.id.trim()
+                    ? raw.id.trim()
+                    : `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                title,
+                grade,
+                subject,
+                type,
+                duration,
+                difficulty,
+                description,
+                isCustom: Boolean(raw.isCustom),
+                questions: validQuestions
+            };
+        }
+
+        function readCustomExamsFromStorage() {
+            try {
+                let rawJson = localStorage.getItem(STORAGE_EXAMS_KEY);
+                if (!rawJson) {
+                    for (const key of LEGACY_EXAMS_KEYS) {
+                        const legacy = localStorage.getItem(key);
+                        if (legacy) {
+                            rawJson = legacy;
+                            break;
+                        }
+                    }
+                }
+                if (!rawJson) return [];
+                const parsed = JSON.parse(rawJson);
+                if (!Array.isArray(parsed)) return [];
+                const cleaned = parsed
+                    .map(item => sanitizeExamSchema({ ...item, isCustom: true }))
+                    .filter(Boolean);
+                localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(cleaned));
+                return cleaned;
+            } catch (err) {
+                console.error('Lỗi đọc đề tự tạo từ localStorage:', err);
+                return [];
+            }
+        }
+
+        function writeCustomExamsToStorage(customList) {
+            try {
+                const cleaned = customList
+                    .map(item => sanitizeExamSchema({ ...item, isCustom: true }))
+                    .filter(Boolean);
+                localStorage.setItem(STORAGE_EXAMS_KEY, JSON.stringify(cleaned));
+                return true;
+            } catch (err) {
+                console.error('Lỗi lưu đề tự tạo vào localStorage:', err);
+                showToast('Không thể ghi dữ liệu vào localStorage trên trình duyệt này.', 'error');
+                return false;
+            }
+        }
+
+        function loadAllExams() {
+            const samples = SAMPLE_EXAMS
+                .map(item => sanitizeExamSchema({ ...item, isCustom: false }))
+                .filter(Boolean);
+            const custom = readCustomExamsFromStorage();
+            exams = [...custom, ...samples];
+            document.getElementById('header-total-badge').textContent = `${exams.length} đề`;
+        }
+
+        // --- BỘ LỌC & HIỂN THỊ DANH SÁCH ĐỀ THI ---
+        function bindFilterEvents() {
+            document.getElementById('search-input').addEventListener('input', renderExamCatalog);
+            document.getElementById('grade-select').addEventListener('change', () => {
+                renderGradePills();
+                renderExamCatalog();
+            });
+            document.getElementById('subject-select').addEventListener('change', () => {
+                renderSubjectPills();
+                renderExamCatalog();
+            });
+            document.getElementById('type-select').addEventListener('change', renderExamCatalog);
+        }
+
+        function renderGradePills() {
+            const container = document.getElementById('grade-pills');
+            const currentGrade = document.getElementById('grade-select').value;
+            const items = [
+                { value: 'all', label: 'Tất cả khối' },
+                { value: '10', label: 'Lớp 10' },
+                { value: '11', label: 'Lớp 11' },
+                { value: '12', label: 'Lớp 12' }
+            ];
+
+            container.innerHTML = items.map(item => {
+                const active = currentGrade === item.value;
+                return `
+                    <button type="button" onclick="selectGradePill('${item.value}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition border ${
+                            active
+                                ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }">
+                        ${escapeHTML(item.label)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectGradePill(val) {
+            document.getElementById('grade-select').value = val;
+            renderGradePills();
+            renderExamCatalog();
+        }
+
+        function renderSubjectPills() {
+            const container = document.getElementById('subject-pills');
+            const currentSubject = document.getElementById('subject-select').value;
+            const items = ['all', ...SUBJECTS];
+
+            container.innerHTML = items.map(subj => {
+                const active = currentSubject === subj;
+                const label = subj === 'all' ? 'Tất cả môn' : subj;
+                return `
+                    <button type="button" onclick="selectSubjectPill('${subj}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition border ${
+                            active
+                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-2xs'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }">
+                        ${escapeHTML(label)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSubjectPill(subj) {
+            document.getElementById('subject-select').value = subj;
+            renderSubjectPills();
+            renderExamCatalog();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('grade-select').value = 'all';
+            document.getElementById('subject-select').value = 'all';
+            document.getElementById('type-select').value = 'all';
+            renderGradePills();
+            renderSubjectPills();
+            renderExamCatalog();
+        }
+
+        function resetToHome() {
+            closeViewerModal();
+            closeCreateModal();
+            closeAuthorLockModal();
+            handleClosePracticeModal(true);
+            resetFilters();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderExamCatalog() {
+            const keyword = document.getElementById('search-input').value.trim().toLowerCase();
+            const grade = document.getElementById('grade-select').value;
+            const subject = document.getElementById('subject-select').value;
+            const examType = document.getElementById('type-select').value;
+
+            const hasFilter = keyword !== '' || grade !== 'all' || subject !== 'all' || examType !== 'all';
+            document.getElementById('reset-filters-btn').classList.toggle('hidden', !hasFilter);
+
+            const summaryParts = [];
+            if (grade !== 'all') summaryParts.push(`Lớp ${grade}`);
+            if (subject !== 'all') summaryParts.push(subject);
+            if (examType !== 'all') summaryParts.push(examType);
+            if (keyword) summaryParts.push(`từ khóa "${keyword}"`);
+            document.getElementById('active-filter-summary').textContent = summaryParts.length > 0
+                ? `Đang lọc theo: ${summaryParts.join(' • ')}`
+                : 'Hiển thị tất cả đề thi Lớp 10, Lớp 11 & Lớp 12';
+
+            const filtered = exams.filter(exam => {
+                const matchGrade = grade === 'all' || exam.grade === grade;
+                const matchSubject = subject === 'all' || exam.subject === subject;
+                const matchType = examType === 'all' || exam.type === examType;
+
+                const qBlob = exam.questions
+                    .map(q => `${q.question} ${q.options.join(' ')} ${q.explanation}`)
+                    .join(' ')
+                    .toLowerCase();
+                const matchKeyword = !keyword
+                    || exam.title.toLowerCase().includes(keyword)
+                    || exam.subject.toLowerCase().includes(keyword)
+                    || `lớp ${exam.grade}`.includes(keyword)
+                    || exam.grade.includes(keyword)
+                    || exam.type.toLowerCase().includes(keyword)
+                    || exam.description.toLowerCase().includes(keyword)
+                    || qBlob.includes(keyword);
+
+                return matchGrade && matchSubject && matchType && matchKeyword;
+            });
+
+            document.getElementById('filtered-count-badge').textContent = filtered.length;
+            const grid = document.getElementById('exam-grid');
+            const emptyState = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                safeRenderIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            const canDeleteAnyCustom = Boolean(authState.pinHash && authState.isAuthorUnlocked);
+
+            grid.innerHTML = filtered.map(exam => {
+                const gradeBadgeClass = GRADE_STYLE_MAP[exam.grade] || 'bg-indigo-600 text-white border-indigo-600';
+                const subjectBadgeClass = SUBJECT_STYLE_MAP[exam.subject] || 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                const diffClass = exam.difficulty === 'Cơ bản'
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : exam.difficulty === 'Nâng cao'
+                        ? 'bg-rose-50 text-rose-700'
+                        : 'bg-amber-50 text-amber-800';
+                const canDelete = exam.isCustom && canDeleteAnyCustom;
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md hover:border-indigo-200 transition flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold border ${gradeBadgeClass}">
+                                        Lớp ${escapeHTML(exam.grade)}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${subjectBadgeClass}">
+                                        ${escapeHTML(exam.subject)}
+                                    </span>
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">
+                                        ${escapeHTML(exam.type)}
+                                    </span>
+                                </div>
+                                ${canDelete ? `
+                                    <button type="button" onclick="confirmDeleteCustomExam('${exam.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition flex items-center gap-1 shrink-0" title="Xóa đề tự tạo">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                        <span>Xóa</span>
+                                    </button>
+                                ` : ''}
+                            </div>
+
+                            <h3 class="font-bold text-slate-800 text-base leading-snug">
+                                ${escapeHTML(exam.title)}
+                            </h3>
+
+                            <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed">
+                                ${escapeHTML(exam.description)}
+                            </p>
+
+                            <div class="flex items-center flex-wrap gap-3 text-xs text-slate-500 pt-1">
+                                <span class="inline-flex items-center gap-1 font-medium">
+                                    <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    ${exam.duration} phút
+                                </span>
+                                <span class="inline-flex items-center gap-1 font-medium">
+                                    <i data-lucide="help-circle" class="w-3.5 h-3.5 text-slate-400"></i>
+                                    ${exam.questions.length} câu
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md font-semibold ${diffClass}">
+                                    ${escapeHTML(exam.difficulty)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-4 mt-4 border-t border-slate-100">
+                            <button type="button" onclick="openExamViewer('${exam.id}')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                <span>Xem đề & Đáp án</span>
+                            </button>
+                            <button type="button" onclick="startPracticeExam('${exam.id}')" class="px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-2xs transition flex items-center justify-center gap-1.5">
+                                <i data-lucide="play-circle" class="w-4 h-4"></i>
+                                <span>Làm bài</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            safeRenderIcons();
+        }
+
+        function confirmDeleteCustomExam(examId) {
+            if (!ensureAuthorUnlocked('xóa đề thi')) return;
+            const target = exams.find(e => e.id === examId && e.isCustom);
+            if (!target) return;
+
+            openConfirmDialog(
+                'Xóa đề thi tự tạo',
+                `Bạn có chắc chắn muốn xóa đề "${target.title}"?`,
+                () => {
+                    const remaining = exams.filter(e => e.isCustom && e.id !== examId);
+                    writeCustomExamsToStorage(remaining);
+                    loadAllExams();
+                    renderExamCatalog();
+                    showToast('Đã xóa đề thi tự tạo.', 'info');
+                }
+            );
+        }
+
+        // --- MODAL 1: XEM ĐỀ & ĐÁP ÁN / LỜI GIẢI ---
+        function openExamViewer(examId) {
+            const exam = exams.find(e => e.id === examId);
+            if (!exam) return;
+
+            currentViewerExam = exam;
+            viewerShowAllAnswers = false;
+            viewerPerQuestionRevealed = {};
+            syncViewerToggleButtonUI();
+            renderViewerQuestions();
+
+            const modal = document.getElementById('viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeRenderIcons();
+        }
+
+        function closeViewerModal() {
+            const modal = document.getElementById('viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            currentViewerExam = null;
+            viewerShowAllAnswers = false;
+            viewerPerQuestionRevealed = {};
+        }
+
+        function toggleViewerAllAnswers() {
+            viewerShowAllAnswers = !viewerShowAllAnswers;
+            viewerPerQuestionRevealed = {};
+            syncViewerToggleButtonUI();
+            renderViewerQuestions();
+        }
+
+        function toggleSingleQuestionAnswer(qIdx) {
+            viewerPerQuestionRevealed[qIdx] = !isQuestionAnswerVisible(qIdx);
+            renderViewerQuestions();
+        }
+
+        function isQuestionAnswerVisible(qIdx) {
+            if (viewerPerQuestionRevealed[qIdx] !== undefined) {
+                return Boolean(viewerPerQuestionRevealed[qIdx]);
+            }
+            return viewerShowAllAnswers;
+        }
+
+        function syncViewerToggleButtonUI() {
+            const btn = document.getElementById('viewer-toggle-all-btn');
+            const label = document.getElementById('viewer-toggle-all-label');
+            if (viewerShowAllAnswers) {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition flex items-center gap-1.5';
+                label.textContent = 'Ẩn tất cả đáp án & lời giải';
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5';
+                label.textContent = 'Hiện tất cả đáp án & lời giải';
+            }
+        }
+
+        function formatMultilineHTML(text) {
+            return escapeHTML(text || '').replace(/\n/g, '<br>');
+        }
+
+        function renderViewerQuestions() {
+            if (!currentViewerExam) return;
+            const letters = ['A', 'B', 'C', 'D'];
+
+            document.getElementById('viewer-title').textContent = currentViewerExam.title;
+            document.getElementById('viewer-description').textContent = currentViewerExam.description;
+            document.getElementById('viewer-meta').textContent =
+                `Khối: Lớp ${currentViewerExam.grade} • Môn: ${currentViewerExam.subject} • Kỳ thi: ${currentViewerExam.type} • Thời gian: ${currentViewerExam.duration} phút • Số câu: ${currentViewerExam.questions.length} • Độ khó: ${currentViewerExam.difficulty}`;
+
+            document.getElementById('viewer-badges').innerHTML = `
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white">Lớp ${escapeHTML(currentViewerExam.grade)}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeHTML(currentViewerExam.subject)}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700">${escapeHTML(currentViewerExam.type)}</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800">${escapeHTML(currentViewerExam.difficulty)}</span>
+            `;
+
+            const listEl = document.getElementById('viewer-questions-list');
+            listEl.innerHTML = currentViewerExam.questions.map((q, idx) => {
+                const showAns = isQuestionAnswerVisible(idx);
+
+                const optsHtml = q.options.map((opt, oIdx) => {
+                    const isCorrect = showAns && oIdx === q.correctIndex;
+                    return `
+                        <div class="p-3 rounded-xl border text-sm flex items-start gap-2.5 ${
+                            isCorrect
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold'
+                                : 'bg-slate-50/80 border-slate-200 text-slate-700'
+                        }">
+                            <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${
+                                isCorrect ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-600'
+                            }">${letters[oIdx]}</span>
+                            <span class="pt-0.5 flex-1">${escapeHTML(opt)}</span>
+                            ${isCorrect ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>' : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                const explanationBox = showAns
+                    ? `
+                        <div class="mt-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 space-y-1">
+                            <p class="font-bold">Đáp án đúng: ${letters[q.correctIndex]}</p>
+                            ${q.explanation ? `<p class="leading-relaxed"><span class="font-semibold">Lời giải chi tiết:</span><br>${formatMultilineHTML(q.explanation)}</p>` : ''}
+                        </div>
+                    `
+                    : '';
+
+                return `
+                    <div class="pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <p class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed flex-1">
+                                <span class="text-indigo-600">Câu ${idx + 1}:</span> ${formatMultilineHTML(q.question)}
+                            </p>
+                            <button type="button" onclick="toggleSingleQuestionAnswer(${idx})" class="no-print px-2.5 py-1 rounded-lg text-xs font-semibold ${
+                                showAns
+                                    ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            } transition shrink-0">
+                                ${showAns ? 'Ẩn lời giải' : 'Xem lời giải'}
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${optsHtml}
+                        </div>
+                        ${explanationBox}
+                    </div>
+                `;
+            }).join('');
+
+            safeRenderIcons();
+        }
+
+        function copyViewerExamText() {
+            if (!currentViewerExam) return;
+            const letters = ['A', 'B', 'C', 'D'];
+            let text = `${currentViewerExam.title}\n`;
+            text += `Khối: Lớp ${currentViewerExam.grade} | Môn: ${currentViewerExam.subject} | Kỳ thi: ${currentViewerExam.type} | Thời gian: ${currentViewerExam.duration} phút | Số câu: ${currentViewerExam.questions.length}\n`;
+            if (currentViewerExam.description) {
+                text += `Mô tả: ${currentViewerExam.description}\n`;
+            }
+            text += `----------------------------------------\n\n`;
+
+            currentViewerExam.questions.forEach((q, idx) => {
+                const showAns = isQuestionAnswerVisible(idx);
+                text += `Câu ${idx + 1}: ${q.question}\n`;
+                q.options.forEach((opt, oIdx) => {
+                    const marker = showAns && oIdx === q.correctIndex ? ' [ĐÚNG]' : '';
+                    text += `  ${letters[oIdx]}. ${opt}${marker}\n`;
+                });
+                if (showAns) {
+                    text += `  Đáp án đúng: ${letters[q.correctIndex]}\n`;
+                    if (q.explanation) {
+                        text += `  Lời giải: ${q.explanation}\n`;
+                    }
+                }
+                text += `\n`;
+            });
+
+            copyToClipboard(text, 'Đã sao chép nội dung đề thi!');
+        }
+
+        function encodeExamToHashPayload(examObj) {
+            const clean = sanitizeExamSchema(examObj);
+            if (!clean) throw new Error('Không thể chuẩn hóa dữ liệu đề thi');
+            const jsonBytes = new TextEncoder().encode(JSON.stringify(clean));
+            let binary = '';
+            for (let i = 0; i < jsonBytes.length; i += 1) {
+                binary += String.fromCharCode(jsonBytes[i]);
+            }
+            return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodeExamFromHashPayload(payload) {
+            if (!payload || typeof payload !== 'string') return null;
+            const b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+            const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+            const binary = atob(padded);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i += 1) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            const jsonStr = new TextDecoder().decode(bytes);
+            return sanitizeExamSchema(JSON.parse(jsonStr));
+        }
+
+        function shareExamById(examId) {
+            const target = exams.find(e => e.id === examId);
+            if (!target) return;
+            try {
+                const encoded = encodeExamToHashPayload(target);
+                const baseUrl = window.location.href.split('#')[0];
+                const shareUrl = `${baseUrl}#exam=${encoded}`;
+                copyToClipboard(shareUrl, 'Đã sao chép liên kết chia sẻ đề thi!');
+            } catch (err) {
+                console.error('Lỗi tạo liên kết chia sẻ:', err);
+                showToast('Không thể tạo liên kết chia sẻ cho đề thi này.', 'error');
+            }
+        }
+
+        function shareCurrentViewerExam() {
+            if (!currentViewerExam) return;
+            shareExamById(currentViewerExam.id);
+        }
+
+        function handleSharedExamFromHash() {
+            const hash = window.location.hash || '';
+            const match = hash.match(/exam=([A-Za-z0-9\-_]+)/);
+            if (!match) return;
+
+            try {
+                const decoded = decodeExamFromHashPayload(match[1]);
+                if (!decoded) return;
+
+                const existing = exams.find(e => e.id === decoded.id);
+                if (!existing) {
+                    const customList = exams.filter(e => e.isCustom);
+                    writeCustomExamsToStorage([{ ...decoded, isCustom: true }, ...customList]);
+                    loadAllExams();
+                    renderExamCatalog();
+                }
+
+                const targetExam = exams.find(e => e.id === decoded.id) || decoded;
+                showToast(`Đã mở đề thi từ liên kết: "${targetExam.title}"`, 'info');
+                openExamViewer(targetExam.id);
+            } catch (err) {
+                console.warn('Liên kết chia sẻ #exam= không hợp lệ:', err);
+                showToast('Liên kết chia sẻ đề thi không hợp lệ.', 'error');
+            }
+        }
+
+        function startPracticeFromViewer() {
+            if (!currentViewerExam) return;
+            const id = currentViewerExam.id;
+            closeViewerModal();
+            startPracticeExam(id);
+        }
+
+        // --- MODAL 2: LÀM BÀI TRỰC TUYẾN ---
+        function clearPracticeTimer() {
+            if (practiceSession.timerId !== null) {
+                clearInterval(practiceSession.timerId);
+                practiceSession.timerId = null;
+            }
+        }
+
+        function startPracticeExam(examId) {
+            const exam = exams.find(e => e.id === examId);
+            if (!exam) return;
+
+            clearPracticeTimer();
+
+            const totalSecs = exam.duration * 60;
+            practiceSession = {
+                exam,
+                answers: {},
+                remainingSeconds: totalSecs,
+                totalSeconds: totalSecs,
+                timerId: null,
+                submitted: false
+            };
+
+            document.getElementById('practice-grade-badge').textContent = `Lớp ${exam.grade}`;
+            document.getElementById('practice-subject-badge').textContent = exam.subject;
+            document.getElementById('practice-modal-title').textContent = exam.title;
+            document.getElementById('practice-score-banner').classList.add('hidden');
+            document.getElementById('practice-submit-btn').classList.remove('hidden');
+
+            updatePracticeSheetCounter();
+            renderPracticeQuestions();
+            renderPracticeNavGrid();
+            startPracticeCountdown();
+
+            const modal = document.getElementById('practice-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeRenderIcons();
+        }
+
+        function restartCurrentPractice() {
+            if (practiceSession.exam) {
+                startPracticeExam(practiceSession.exam.id);
+            }
+        }
+
+        function startPracticeCountdown() {
+            clearPracticeTimer();
+            renderPracticeTimerDisplay();
+
+            practiceSession.timerId = setInterval(() => {
+                if (practiceSession.submitted) {
+                    clearPracticeTimer();
+                    return;
+                }
+                practiceSession.remainingSeconds -= 1;
+                renderPracticeTimerDisplay();
+
+                if (practiceSession.remainingSeconds <= 0) {
+                    clearPracticeTimer();
+                    practiceSession.remainingSeconds = 0;
+                    renderPracticeTimerDisplay();
+                    showToast('Hết thời gian làm bài! Hệ thống tự động nộp bài.', 'info');
+                    submitPracticeExamNow();
+                }
+            }, 1000);
+        }
+
+        function renderPracticeTimerDisplay() {
+            const secs = Math.max(0, practiceSession.remainingSeconds);
+            const mm = Math.floor(secs / 60);
+            const ss = secs % 60;
+            document.getElementById('practice-timer-text').textContent =
+                `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+
+            const badge = document.getElementById('practice-timer-badge');
+            if (!practiceSession.submitted && secs < 120) {
+                badge.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 font-mono font-bold text-sm animate-pulse';
+            } else {
+                badge.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono font-bold text-sm';
+            }
+        }
+
+        function selectPracticeChoice(qIdx, optIdx) {
+            if (practiceSession.submitted || !practiceSession.exam) return;
+            practiceSession.answers[qIdx] = optIdx;
+            updatePracticeSheetCounter();
+            renderPracticeQuestions();
+            renderPracticeNavGrid();
+        }
+
+        function updatePracticeSheetCounter() {
+            if (!practiceSession.exam) return;
+            const total = practiceSession.exam.questions.length;
+            const answered = Object.keys(practiceSession.answers).length;
+            document.getElementById('practice-sheet-counter').textContent = `${answered}/${total} câu`;
+        }
+
+        function renderPracticeQuestions() {
+            if (!practiceSession.exam) return;
+            const letters = ['A', 'B', 'C', 'D'];
+            const container = document.getElementById('practice-questions-list');
+            const submitted = practiceSession.submitted;
+
+            container.innerHTML = practiceSession.exam.questions.map((q, qIdx) => {
+                const chosen = practiceSession.answers[qIdx];
+
+                const optsHtml = q.options.map((opt, oIdx) => {
+                    let itemClass = 'bg-white border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 cursor-pointer';
+                    let badgeClass = 'bg-slate-100 text-slate-600 border-slate-200';
+                    let markIcon = '';
+
+                    if (!submitted) {
+                        if (chosen === oIdx) {
+                            itemClass = 'bg-indigo-50 border-indigo-600 text-indigo-950 font-semibold ring-1 ring-indigo-600 cursor-pointer';
+                            badgeClass = 'bg-indigo-600 text-white border-indigo-600';
+                        }
+                    } else {
+                        itemClass = 'bg-slate-50 border-slate-200 text-slate-500 cursor-default';
+                        if (oIdx === q.correctIndex) {
+                            itemClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold cursor-default';
+                            badgeClass = 'bg-emerald-600 text-white border-emerald-600';
+                            markIcon = '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>';
+                        } else if (chosen === oIdx && chosen !== q.correctIndex) {
+                            itemClass = 'bg-rose-50 border-rose-500 text-rose-950 font-semibold cursor-default';
+                            badgeClass = 'bg-rose-600 text-white border-rose-600';
+                            markIcon = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>';
+                        }
+                    }
+
+                    return `
+                        <div onclick="selectPracticeChoice(${qIdx}, ${oIdx})"
+                            class="p-3.5 rounded-xl border text-sm flex items-start gap-3 transition select-none ${itemClass}">
+                            <span class="w-6 h-6 rounded-lg border text-xs font-bold flex items-center justify-center shrink-0 ${badgeClass}">
+                                ${letters[oIdx]}
+                            </span>
+                            <span class="pt-0.5 flex-1">${escapeHTML(opt)}</span>
+                            ${markIcon}
+                        </div>
+                    `;
+                }).join('');
+
+                let reviewHtml = '';
+                if (submitted) {
+                    const isRight = chosen === q.correctIndex;
+                    const unanswered = chosen === undefined;
+                    reviewHtml = `
+                        <div class="mt-3.5 p-3.5 rounded-xl border text-xs sm:text-sm space-y-1 ${
+                            isRight
+                                ? 'bg-emerald-50/80 border-emerald-200 text-emerald-950'
+                                : 'bg-rose-50/80 border-rose-200 text-rose-950'
+                        }">
+                            <p class="font-bold">
+                                ${isRight
+                                    ? 'Trả lời đúng'
+                                    : (unanswered
+                                        ? `Chưa chọn đáp án — Đáp án đúng: ${letters[q.correctIndex]}`
+                                        : `Chưa đúng (Bạn chọn ${letters[chosen]}) — Đáp án đúng: ${letters[q.correctIndex]}`)
+                                }
+                            </p>
+                            ${q.explanation ? `<p class="text-slate-700 leading-relaxed"><span class="font-semibold">Lời giải chi tiết:</span><br>${formatMultilineHTML(q.explanation)}</p>` : ''}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div id="practice-q-${qIdx}" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs scroll-mt-4">
+                        <p class="font-bold text-slate-800 text-sm sm:text-base mb-3 leading-relaxed">
+                            <span class="text-indigo-600">Câu ${qIdx + 1}:</span> ${formatMultilineHTML(q.question)}
+                        </p>
+                        <div class="space-y-2">
+                            ${optsHtml}
+                        </div>
+                        ${reviewHtml}
+                    </div>
+                `;
+            }).join('');
+
+            safeRenderIcons();
+        }
+
+        function renderPracticeNavGrid() {
+            if (!practiceSession.exam) return;
+            const grid = document.getElementById('practice-nav-grid');
+            const legend = document.getElementById('practice-nav-legend');
+            const submitted = practiceSession.submitted;
+
+            grid.innerHTML = practiceSession.exam.questions.map((q, idx) => {
+                const chosen = practiceSession.answers[idx];
+                let cls = 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200';
+                if (!submitted) {
+                    if (chosen !== undefined) {
+                        cls = 'bg-indigo-600 text-white border-indigo-600 font-bold';
+                    }
+                } else {
+                    cls = chosen === q.correctIndex
+                        ? 'bg-emerald-500 text-white border-emerald-600 font-bold'
+                        : 'bg-rose-500 text-white border-rose-600 font-bold';
+                }
+                return `
+                    <button type="button" onclick="scrollToPracticeQuestion(${idx})"
+                        class="h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${cls}">
+                        ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+
+            if (submitted) {
+                legend.innerHTML = `
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Đúng</div>
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> Sai / Chưa chọn</div>
+                `;
+            } else {
+                legend.innerHTML = `
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Chưa chọn</div>
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600"></span> Đã chọn</div>
+                `;
+            }
+        }
+
+        function scrollToPracticeQuestion(idx) {
+            const el = document.getElementById(`practice-q-${idx}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function confirmSubmitPractice() {
+            if (practiceSession.submitted || !practiceSession.exam) return;
+            const total = practiceSession.exam.questions.length;
+            const answered = Object.keys(practiceSession.answers).length;
+            const msg = answered < total
+                ? `Bạn mới chọn ${answered}/${total} câu. Nộp bài ngay để chấm điểm thang điểm 10?`
+                : `Xác nhận nộp bài (${total}/${total} câu) và xem điểm thang 10 cùng lời giải?`;
+
+            openConfirmDialog('Nộp bài thi trực tuyến', msg, submitPracticeExamNow);
+        }
+
+        function submitPracticeExamNow() {
+            if (!practiceSession.exam) return;
+            clearPracticeTimer();
+            practiceSession.submitted = true;
+            document.getElementById('practice-submit-btn').classList.add('hidden');
+            renderPracticeTimerDisplay();
+
+            const questions = practiceSession.exam.questions;
+            let correctCount = 0;
+            questions.forEach((q, idx) => {
+                if (practiceSession.answers[idx] === q.correctIndex) {
+                    correctCount += 1;
+                }
+            });
+
+            const rawScore = (correctCount / questions.length) * 10;
+            const scoreTen = Number(rawScore.toFixed(2));
+            const elapsed = Math.max(0, practiceSession.totalSeconds - practiceSession.remainingSeconds);
+            const mins = Math.floor(elapsed / 60);
+            const secs = elapsed % 60;
+
+            document.getElementById('practice-score-value').textContent = `${scoreTen} / 10 điểm`;
+            document.getElementById('practice-score-summary').textContent =
+                `Làm đúng ${correctCount}/${questions.length} câu • Thời gian làm bài: ${mins} phút ${secs} giây`;
+
+            document.getElementById('practice-score-banner').classList.remove('hidden');
+            renderPracticeQuestions();
+            renderPracticeNavGrid();
+            safeRenderIcons();
+        }
+
+        function handleClosePracticeModal(force = false) {
+            const modal = document.getElementById('practice-modal');
+            const isOpen = !modal.classList.contains('hidden');
+            if (!isOpen) {
+                clearPracticeTimer();
+                return;
+            }
+
+            if (force || practiceSession.submitted || Object.keys(practiceSession.answers).length === 0) {
+                clearPracticeTimer();
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                practiceSession.exam = null;
+                practiceSession.answers = {};
+                practiceSession.submitted = false;
+                return;
+            }
+
+            openConfirmDialog(
+                'Thoát bài làm trực tuyến',
+                'Bài làm chưa nộp sẽ không được chấm điểm. Bạn có chắc muốn thoát?',
+                () => {
+                    clearPracticeTimer();
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                    practiceSession.exam = null;
+                    practiceSession.answers = {};
+                    practiceSession.submitted = false;
+                }
+            );
+        }
+
+        // --- MODAL 3: TẠO & NHẬP NHANH ĐỀ THI ---
+        function openCreateModal() {
+            if (!ensureAuthorUnlocked('mở trình tạo đề thi')) return;
+            const modal = document.getElementById('create-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderLivePreview();
+            safeRenderIcons();
+        }
+
+        function closeCreateModal() {
+            const modal = document.getElementById('create-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function insertQuickImportSample() {
+            const sample = `Câu 1: Cho hàm số y = x³ - 3x + 1. Số điểm cực trị của hàm số là:
+A. 1
+*B. 2
+C. 3
+D. 0
+Giải thích: Tính đạo hàm y' = 3x² - 3 = 3(x - 1)(x + 1).
+Phương trình y' = 0 có hai nghiệm phân biệt x = -1 và x = 1 và y' đổi dấu qua cả hai nghiệm nên hàm số có 2 điểm cực trị.
+
+2) Trong dao động điều hòa, pha dao động tại thời điểm t là:
+A*. (ωt + φ)
+B. A
+C. ω
+D. φ
+Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt + φ), trong đó (ωt + φ) là pha dao động tại thời điểm t.`;
+
+            document.getElementById('create-raw-text').value = sample;
+            if (!document.getElementById('create-title').value.trim()) {
+                document.getElementById('create-title').value = 'Đề ôn tập nhanh THPT (Mẫu nhập nhanh)';
+            }
+            renderLivePreview();
+        }
+
+        function parseQuickImportText(rawText) {
+            const lines = String(rawText || '')
+                .split(/\r?\n/)
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            const parsedQuestions = [];
+            const errors = [];
+            let currentQ = null;
+            let qCounter = 0;
+            let inExplanation = false;
+
+            const finalizeCurrentQuestion = (qObj, indexNum) => {
+                if (!qObj) return;
+                if (!qObj.question.trim()) {
+                    errors.push(`Câu ${indexNum}: Thiếu nội dung câu hỏi.`);
+                    return;
+                }
+                if (qObj.options.length !== 4) {
+                    errors.push(`Câu ${indexNum}: Cần đủ 4 phương án A, B, C, D (hiện có ${qObj.options.length}).`);
+                    return;
+                }
+                if (qObj.options.some(opt => !opt.trim())) {
+                    errors.push(`Câu ${indexNum}: Có phương án bị bỏ trống.`);
+                    return;
+                }
+                if (qObj.markedCount !== 1) {
+                    errors.push(`Câu ${indexNum}: Cần đánh dấu * trước hoặc sau chữ cái đúng 1 đáp án đúng (hiện có ${qObj.markedCount}).`);
+                    return;
+                }
+
+                parsedQuestions.push({
+                    question: qObj.question.trim(),
+                    options: qObj.options.map(opt => opt.trim()),
+                    correctIndex: qObj.correctIndex,
+                    explanation: qObj.explanation.trim()
+                });
+            };
+
+            for (const line of lines) {
+                const optionMatch = line.match(/^(\*)?\s*([A-Da-d])(\*)?[\.\)\:]\s*(.+)$/);
+                const expMatch = line.match(/^(?:Giải thích|Lời giải|Explanation)\s*[:\-]\s*(.*)$/i);
+                const questionHeaderMatch =
+                    line.match(/^(?:Câu|Question)\s*\d+\s*[\.\:\)]\s*(.+)$/i) ||
+                    line.match(/^\d+\s*[\.\)]\s*(.+)$/);
+
+                if (optionMatch && currentQ) {
+                    inExplanation = false;
+                    const isStarred = Boolean(optionMatch[1] || optionMatch[3]);
+                    const optText = optionMatch[4].trim();
+                    if (isStarred) {
+                        currentQ.correctIndex = currentQ.options.length;
+                        currentQ.markedCount += 1;
+                    }
+                    currentQ.options.push(optText);
+                } else if (expMatch && currentQ) {
+                    inExplanation = true;
+                    const firstPart = expMatch[1].trim();
+                    currentQ.explanation = currentQ.explanation
+                        ? `${currentQ.explanation}\n${firstPart}`.trim()
+                        : firstPart;
+                } else if (questionHeaderMatch) {
+                    finalizeCurrentQuestion(currentQ, qCounter);
+                    qCounter += 1;
+                    inExplanation = false;
+                    currentQ = {
+                        question: questionHeaderMatch[1].trim(),
+                        options: [],
+                        correctIndex: 0,
+                        markedCount: 0,
+                        explanation: ''
+                    };
+                } else if (currentQ && inExplanation) {
+                    currentQ.explanation = `${currentQ.explanation}\n${line}`.trim();
+                } else if (currentQ && currentQ.options.length === 0) {
+                    currentQ.question = `${currentQ.question}\n${line}`.trim();
+                } else {
+                    finalizeCurrentQuestion(currentQ, qCounter);
+                    qCounter += 1;
+                    inExplanation = false;
+                    currentQ = {
+                        question: line,
+                        options: [],
+                        correctIndex: 0,
+                        markedCount: 0,
+                        explanation: ''
+                    };
+                }
+            }
+
+            finalizeCurrentQuestion(currentQ, qCounter);
+            return { questions: parsedQuestions, errors };
+        }
+
+        function renderLivePreview() {
+            const rawText = document.getElementById('create-raw-text').value;
+            const errorBox = document.getElementById('create-error-box');
+            const previewPanel = document.getElementById('create-preview-panel');
+            const previewHeading = document.getElementById('create-preview-heading');
+            const previewItems = document.getElementById('create-preview-items');
+
+            if (!rawText.trim()) {
+                errorBox.classList.add('hidden');
+                previewPanel.classList.add('hidden');
+                return;
+            }
+
+            const { questions, errors } = parseQuickImportText(rawText);
+            const letters = ['A', 'B', 'C', 'D'];
+
+            if (errors.length > 0) {
+                errorBox.classList.remove('hidden');
+                errorBox.innerHTML = `<p class="font-bold">Kiểm tra định dạng nhập nhanh:</p>` +
+                    errors.map(err => `<p>• ${escapeHTML(err)}</p>`).join('');
+            } else {
+                errorBox.classList.add('hidden');
+            }
+
+            if (questions.length > 0) {
+                previewPanel.classList.remove('hidden');
+                previewHeading.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> <span>Xem trước: ${questions.length} câu hỏi hợp lệ</span>`;
+                previewItems.innerHTML = questions.map((q, idx) => `
+                    <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm space-y-2">
+                        <p class="font-bold text-slate-800">Câu ${idx + 1}: ${formatMultilineHTML(q.question)}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                            ${q.options.map((opt, oIdx) => `
+                                <div class="px-2.5 py-1.5 rounded-lg ${
+                                    oIdx === q.correctIndex
+                                        ? 'bg-emerald-100 text-emerald-900 font-bold'
+                                        : 'bg-slate-50 text-slate-600'
+                                }">
+                                    ${letters[oIdx]}. ${escapeHTML(opt)} ${oIdx === q.correctIndex ? '(Đáp án đúng)' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                        ${q.explanation ? `<p class="text-xs text-amber-800">Giải thích: ${formatMultilineHTML(q.explanation)}</p>` : ''}
+                    </div>
+                `).join('');
+            } else {
+                previewPanel.classList.add('hidden');
+            }
+
+            safeRenderIcons();
+        }
+
+        function saveCreatedExam() {
+            if (!ensureAuthorUnlocked('lưu đề thi mới')) return;
+
+            const title = document.getElementById('create-title').value.trim();
+            const grade = normalizeGrade(document.getElementById('create-grade').value);
+            const subject = normalizeSubject(document.getElementById('create-subject').value);
+            const type = normalizeExamType(document.getElementById('create-type').value);
+            const duration = Math.min(240, Math.max(5, Number.parseInt(document.getElementById('create-duration').value, 10) || 45));
+            const difficulty = normalizeDifficulty(document.getElementById('create-difficulty').value);
+            const description = document.getElementById('create-description').value.trim();
+            const rawText = document.getElementById('create-raw-text').value;
+
+            if (!title) {
+                showToast('Vui lòng nhập tiêu đề đề thi.', 'error');
+                document.getElementById('create-title').focus();
+                return;
+            }
+
+            const { questions, errors } = parseQuickImportText(rawText);
+            if (errors.length > 0) {
+                renderLivePreview();
+                showToast(errors[0], 'error');
+                return;
+            }
+            if (questions.length === 0) {
+                showToast('Vui lòng nhập ít nhất 1 câu hỏi hợp lệ.', 'error');
+                return;
+            }
+
+            const newExam = sanitizeExamSchema({
+                id: `custom-${Date.now()}`,
+                title,
+                grade,
+                subject,
+                type,
+                duration,
+                difficulty,
+                description,
+                isCustom: true,
+                questions
+            });
+
+            if (!newExam) {
+                showToast('Dữ liệu đề thi không hợp lệ.', 'error');
+                return;
+            }
+
+            const customList = exams.filter(e => e.isCustom);
+            const ok = writeCustomExamsToStorage([newExam, ...customList]);
+            if (!ok) return;
+
+            loadAllExams();
+            renderExamCatalog();
+
+            document.getElementById('create-title').value = '';
+            document.getElementById('create-description').value = '';
+            document.getElementById('create-raw-text').value = '';
+            renderLivePreview();
+            closeCreateModal();
+            showToast(`Đã lưu đề Lớp ${newExam.grade}: "${newExam.title}" (${newExam.questions.length} câu)!`, 'success');
+        }
+
+        // --- XUẤT & NHẬP DỮ LIỆU SAO LƯU JSON ---
+        function exportExamsJSON() {
+            if (!ensureAuthorUnlocked('xuất dữ liệu JSON')) return;
+            const customOnly = exams.filter(e => e.isCustom);
+            const payload = {
+                app: 'EduTest THPT',
+                exportedAt: new Date().toISOString(),
+                customExams: customOnly,
+                exams: exams
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `edutest-thpt-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Đã xuất file JSON (${customOnly.length} đề tự tạo).`, 'success');
+        }
+
+        function importExamsJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!ensureAuthorUnlocked('nhập dữ liệu JSON')) return;
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const rawList = Array.isArray(parsed.customExams)
+                        ? parsed.customExams
+                        : (Array.isArray(parsed.exams)
+                            ? parsed.exams.filter(item => item && item.isCustom)
+                            : (Array.isArray(parsed) ? parsed : []));
+
+                    if (rawList.length === 0) {
+                        showToast('Không tìm thấy đề thi tự tạo hợp lệ trong file JSON.', 'error');
+                        return;
+                    }
+
+                    const normalized = rawList
+                        .map(item => sanitizeExamSchema({ ...item, isCustom: true }))
+                        .filter(Boolean);
+
+                    if (normalized.length === 0) {
+                        showToast('Nội dung đề thi trong file JSON không hợp lệ.', 'error');
+                        return;
+                    }
+
+                    const existingCustom = exams.filter(e => e.isCustom);
+                    const existingIds = new Set(existingCustom.map(e => e.id));
+                    const added = normalized.filter(item => !existingIds.has(item.id));
+
+                    writeCustomExamsToStorage([...added, ...existingCustom]);
+                    loadAllExams();
+                    applyAuthorRoleUI();
+                    renderExamCatalog();
+                    showToast(`Đã nhập ${added.length} đề thi tự tạo từ JSON!`, 'success');
+                } catch (err) {
+                    console.error('Lỗi nhập JSON:', err);
+                    showToast('File JSON không đúng định dạng.', 'error');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        // --- CÁC HÀM TIỆN ÍCH ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'error'
+                ? 'bg-rose-600'
+                : type === 'info'
+                    ? 'bg-slate-800'
+                    : 'bg-emerald-600';
+            const icon = type === 'error'
+                ? 'alert-circle'
+                : type === 'info'
+                    ? 'info'
+                    : 'check-circle-2';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl text-white text-xs sm:text-sm font-medium shadow-lg fade-in ${bg}`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+            safeRenderIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function openConfirmDialog(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const closeConfirm = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            okBtn.onclick = () => {
+                closeConfirm();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+            cancelBtn.onclick = closeConfirm;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            safeRenderIcons();
+        }
+
+        function bindKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const confirmModal = document.getElementById('confirm-modal');
+                    if (!confirmModal.classList.contains('hidden')) {
+                        confirmModal.classList.add('hidden');
+                        confirmModal.classList.remove('flex');
+                        return;
+                    }
+                    const lockModal = document.getElementById('author-lock-modal');
+                    if (!lockModal.classList.contains('hidden')) {
+                        closeAuthorLockModal();
+                        return;
+                    }
+                    const createModal = document.getElementById('create-modal');
+                    if (!createModal.classList.contains('hidden')) {
+                        closeCreateModal();
+                        return;
+                    }
+                    const viewerModal = document.getElementById('viewer-modal');
+                    if (!viewerModal.classList.contains('hidden')) {
+                        closeViewerModal();
+                        return;
+                    }
+                    const practiceModal = document.getElementById('practice-modal');
+                    if (!practiceModal.classList.contains('hidden')) {
+                        handleClosePracticeModal();
+                    }
+                }
+            });
+        }
+
+        function copyToClipboard(text, successMessage) {
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(successMessage || 'Đã sao chép!', 'success'))
+                    .catch(() => fallbackExecCommandCopy(text, successMessage));
+                return;
+            }
+            fallbackExecCommandCopy(text, successMessage);
+        }
+
+        function fallbackExecCommandCopy(text, successMessage) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage || 'Đã sao chép!', 'success');
+            } catch (err) {
+                showToast('Không thể sao chép nội dung.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
