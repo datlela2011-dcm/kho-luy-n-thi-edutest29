@@ -1931,8 +1931,13 @@
                 return;
             }
             const digest = await hashPin(pin);
-            const matchesPreset = authState.pinHash === PRESET_INITIAL_PIN_HASH && digest === PRESET_INITIAL_PIN_FALLBACK;
-            if (digest !== authState.pinHash && !matchesPreset) {
+            const fallbackDigest = fallbackPinDigest(`${PIN_SALT}::${String(pin)}`);
+            const matchesPreset =
+                (authState.pinHash === PRESET_INITIAL_PIN_HASH &&
+                    (digest === PRESET_INITIAL_PIN_HASH || fallbackDigest === PRESET_INITIAL_PIN_FALLBACK)) ||
+                (authState.pinHash === PRESET_INITIAL_PIN_FALLBACK &&
+                    (digest === PRESET_INITIAL_PIN_FALLBACK || fallbackDigest === PRESET_INITIAL_PIN_FALLBACK));
+            if (digest !== authState.pinHash && fallbackDigest !== authState.pinHash && !matchesPreset) {
                 showToast('Mã PIN / mật khẩu không chính xác.', 'error');
                 return;
             }
