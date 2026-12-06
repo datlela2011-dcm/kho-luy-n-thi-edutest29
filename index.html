@@ -4,33 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EduTest THPT — Kho Đề Thi & Ôn Tập Trực Tuyến</title>
-    <!-- Tailwind CSS qua CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font chữ Inter -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bộ biểu tượng Lucide có dự phòng an toàn -->
-    <script src="https://unpkg.com/lucide@latest" onerror="window.__lucideFailed = true;"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Be Vietnam Pro', sans-serif;
             background-color: #f8fafc;
             color: #0f172a;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
         }
         .fade-in {
             animation: fadeIn 0.2s ease-out;
@@ -39,29 +22,28 @@
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Định dạng in đề thi sạch, ẩn modal điều khiển, toast và nền tối */
+        #grade-pills::-webkit-scrollbar,
+        #subject-pills::-webkit-scrollbar {
+            height: 4px;
+        }
+        #grade-pills::-webkit-scrollbar-thumb,
+        #subject-pills::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
         @media print {
             body {
                 background: #ffffff !important;
-                color: #0f172a !important;
+                color: #000000 !important;
             }
-            .no-print,
-            header,
-            main,
-            footer,
-            #toast-container,
-            #confirm-modal,
-            #practice-modal,
-            #create-modal,
-            #author-lock-modal {
+            body > :not(#viewer-modal) {
                 display: none !important;
             }
             #viewer-modal {
                 position: static !important;
                 display: block !important;
-                background: #ffffff !important;
+                background: transparent !important;
                 padding: 0 !important;
-                margin: 0 !important;
                 overflow: visible !important;
             }
             #viewer-modal-dialog {
@@ -69,148 +51,157 @@
                 max-height: none !important;
                 box-shadow: none !important;
                 border: none !important;
-                border-radius: 0 !important;
-                background: #ffffff !important;
                 overflow: visible !important;
             }
             #viewer-scroll-body {
                 max-height: none !important;
                 overflow: visible !important;
                 padding: 0 !important;
-                background: #ffffff !important;
+            }
+            .no-print {
+                display: none !important;
             }
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- 1. THANH ĐIỀU HƯỚNG & QUẢN LÝ CHẾ ĐỘ TÁC GIẢ / HỌC SINH -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <!-- Logo & Tên hệ thống -->
-            <div onclick="resetToHome()" class="flex items-center gap-3 cursor-pointer group">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
-                    <i data-lucide="graduation-cap" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-indigo-700 to-blue-600 bg-clip-text text-transparent">
-                            EduTest THPT
-                        </span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            Lớp 10 • Lớp 11 • Lớp 12
-                        </span>
-                        <span id="header-total-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">
-                            0 đề
-                        </span>
-                    </div>
-                    <p class="text-xs font-medium text-slate-500">
-                        Kho Đề Thi & Ôn Tập Trực Tuyến
-                    </p>
-                </div>
-            </div>
+    <!-- Vùng thông báo nổi (Toast) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 pointer-events-none max-w-sm"></div>
 
-            <!-- Trạng thái chế độ & các nút thao tác -->
-            <nav class="flex items-center gap-2 flex-wrap">
-                <span id="role-mode-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                    <span id="role-mode-label">Chế độ Tác giả (Chỉ mình tôi)</span>
-                </span>
-
-                <button type="button" onclick="openAuthorLockModal()" id="author-modal-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition flex items-center gap-1.5">
-                    <i data-lucide="key-round" class="w-4 h-4"></i>
-                    <span id="author-modal-btn-label">Mã PIN / Chế độ</span>
-                </button>
-
-                <button type="button" onclick="lockToStudentMode()" id="quick-lock-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition flex items-center gap-1.5" title="Khóa sang Chế độ Học sinh">
-                    <i data-lucide="lock" class="w-4 h-4"></i>
-                    <span>Khóa nhanh</span>
-                </button>
-
-                <button type="button" onclick="handleCreateButtonClick()" id="header-create-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xs transition flex items-center gap-1.5">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span>Tạo đề mới</span>
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Khung hiển thị thông báo nổi (Toast) -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- Hộp thoại xác nhận thao tác tùy chỉnh -->
-    <div id="confirm-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+    <!-- Hộp thoại xác nhận dùng chung -->
+    <div id="confirm-modal" class="fixed inset-0 z-[75] hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 fade-in">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </div>
-                <h3 id="confirm-title" class="text-lg font-bold text-slate-800">Xác nhận thao tác</h3>
+                <div class="space-y-1">
+                    <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Xác nhận thao tác</h3>
+                    <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed"></p>
+                </div>
             </div>
-            <p id="confirm-message" class="text-slate-600 text-sm leading-relaxed mb-6">Bạn có chắc chắn muốn tiếp tục?</p>
-            <div class="flex justify-end gap-2.5">
-                <button type="button" id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
                     Hủy
                 </button>
-                <button type="button" id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition">
                     Xác nhận
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- 2. NỘI DUNG CHÍNH -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <button type="button" onclick="resetToHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm group-hover:bg-indigo-700 transition">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-extrabold text-lg tracking-tight text-slate-900">EduTest <span class="text-indigo-600">THPT</span></span>
+                        <span id="header-total-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">0 đề</span>
+                        <span id="header-visits-badge" title="Tổng lượt thăm trang web" class="px-2 py-0.5 text-xs font-bold rounded-full bg-sky-50 text-sky-700 border border-sky-200 inline-flex items-center gap-1">
+                            <i data-lucide="eye" class="w-3 h-3 text-sky-600"></i>
+                            <span id="header-visits-text">... lượt thăm</span>
+                        </span>
+                        <span id="cloud-sync-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span>Đang kết nối đám mây...</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 hidden sm:block">Kho đề thi & ôn tập trực tuyến Lớp 10 • Lớp 11 • Lớp 12</p>
+                </div>
+            </button>
 
-        <!-- Banner giới thiệu & hành động -->
-        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-6 sm:p-8 text-white shadow-lg shadow-indigo-100">
-            <div class="relative z-10 max-w-3xl space-y-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-semibold">
-                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ngân hàng đề thi trắc nghiệm THPT (Lớp 10, Lớp 11 & Lớp 12)
+            <div class="flex items-center gap-2 flex-wrap justify-end">
+                <span id="role-mode-badge" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 transition flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Chế độ Học sinh (Chỉ xem & làm bài)</span>
                 </span>
-                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight">
-                    Kho Đề Thi & Ôn Tập Trực Tuyến Chuẩn THPT
-                </h1>
-                <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
-                    Tìm kiếm nhanh theo khối lớp, môn học và kỳ thi; xem đáp án kèm lời giải chi tiết từng bước; làm bài thi thử có đồng hồ đếm ngược chấm thang điểm 10 hoặc tự tạo & nhập nhanh đề mới.
-                </p>
-                <div class="pt-1 flex flex-wrap items-center gap-2.5">
-                    <button type="button" onclick="handleCreateButtonClick()" id="hero-create-btn" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-bold shadow-xs transition flex items-center gap-1.5">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>+ Tạo đề mới</span>
+
+                <button type="button" id="quick-lock-btn" onclick="lockToStudentMode()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-2xs transition flex items-center gap-1.5" title="Khóa nhanh sang Chế độ Học sinh">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Khóa nhanh</span>
+                </button>
+
+                <button type="button" id="author-lock-btn" onclick="openAuthorLockModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    <span id="author-modal-btn-label">Thiết lập PIN</span>
+                </button>
+
+                <button type="button" id="header-create-btn" onclick="handleCreateButtonClick()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition flex items-center gap-1.5">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>Tạo đề / Nhập nhanh</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Banner giới thiệu -->
+        <section class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 rounded-2xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-xs">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>Chương trình THPT • Lớp 10, Lớp 11 & Lớp 12</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                        Ngân hàng Đề thi & Luyện tập Trắc nghiệm THPT
+                    </h1>
+                    <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                        Xem đề kèm đáp án & lời giải chi tiết, làm bài trực tuyến có đếm ngược thời gian và chấm điểm thang 10, lọc nhanh theo Khối lớp, Môn học và Kỳ thi.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button type="button" id="hero-create-btn" onclick="handleCreateButtonClick()" class="hidden px-4 py-2.5 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm shadow-sm transition flex items-center gap-2">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                        <span>Tạo đề mới</span>
                     </button>
-                    <button type="button" onclick="handleExportJSONClick()" id="hero-export-btn" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-semibold transition flex items-center gap-1.5">
+                    <button type="button" id="hero-export-btn" onclick="handleExportJSONClick()" class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 text-white border border-white/25 font-semibold text-sm transition flex items-center gap-1.5">
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span>Xuất JSON</span>
                     </button>
-                    <label id="hero-import-label" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                    <label id="hero-import-label" class="hidden px-3.5 py-2.5 rounded-xl bg-indigo-500/40 hover:bg-indigo-500/60 text-white border border-white/25 font-semibold text-sm transition flex items-center gap-1.5 cursor-pointer">
                         <i data-lucide="upload" class="w-4 h-4"></i>
                         <span>Nhập JSON</span>
-                        <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importExamsJSON(event)">
+                        <input type="file" id="import-json-input" accept="application/json,.json" onchange="importExamsJSON(event)" class="hidden">
                     </label>
                 </div>
-                <p id="student-mode-notice" class="hidden text-xs text-indigo-50 bg-slate-900/30 border border-white/20 rounded-xl px-3.5 py-2 leading-relaxed">
-                    <strong>Đang ở Chế độ Học sinh (Chỉ xem & làm bài):</strong> Bạn có thể tìm kiếm, xem đề, bật đáp án/lời giải, sao chép/chia sẻ liên kết và làm bài thi tính giờ. Việc tạo đề, xóa đề tự tạo và xuất/nhập JSON chỉ khả dụng ở Chế độ Tác giả.
-                </p>
-            </div>
-            <div class="hidden lg:flex absolute right-8 top-1/2 -translate-y-1/2 w-36 h-36 rounded-full bg-white/10 items-center justify-center">
-                <i data-lucide="book-open-check" class="w-20 h-20 text-white/80"></i>
             </div>
         </section>
 
-        <!-- Khu vực tìm kiếm & bộ lọc đa tiêu chí -->
-        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-2xs border border-slate-200/90 space-y-4">
+        <!-- Thông báo Chế độ Học sinh -->
+        <div id="student-mode-notice" class="bg-amber-50/90 border border-amber-200 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm text-amber-950">
+            <div class="flex items-center gap-2.5">
+                <i data-lucide="shield" class="w-4 h-4 text-amber-700 shrink-0"></i>
+                <span>
+                    <strong>Chế độ Học sinh (Chỉ xem & làm bài):</strong> Bạn có thể tìm kiếm, lọc đề, xem đáp án/lời giải và làm bài trực tuyến. Chức năng tạo/xóa/nhập/xuất đề dành riêng cho tác giả đã mở khóa mã PIN.
+                </span>
+            </div>
+            <button type="button" onclick="openAuthorLockModal()" class="text-xs font-bold text-amber-900 underline hover:text-amber-700 shrink-0 self-start sm:self-auto">
+                Mở khóa Tác giả
+            </button>
+        </div>
+
+        <!-- Bộ lọc tìm kiếm, khối lớp, môn học & kỳ thi -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <!-- Tìm kiếm từ khóa -->
-                <div class="md:col-span-4 relative">
+                <div class="md:col-span-5 relative">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="search-input" placeholder="Tìm tên đề, khối, môn, kỳ thi hoặc nội dung câu hỏi..."
+                    <input type="text" id="search-input" placeholder="Tìm tên đề, môn học, khối lớp, nội dung câu hỏi..."
                         class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm transition">
                 </div>
 
-                <!-- Chọn khối lớp -->
                 <div class="md:col-span-2">
-                    <select id="grade-select" aria-label="Chọn khối lớp" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
+                    <select id="grade-select" aria-label="Lọc theo khối lớp"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-semibold text-slate-700 cursor-pointer">
                         <option value="all">Tất cả khối</option>
                         <option value="10">Lớp 10</option>
                         <option value="11">Lớp 11</option>
@@ -218,10 +209,10 @@
                     </select>
                 </div>
 
-                <!-- Chọn môn học -->
                 <div class="md:col-span-3">
-                    <select id="subject-select" aria-label="Chọn môn học" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
-                        <option value="all">Tất cả môn</option>
+                    <select id="subject-select" aria-label="Lọc theo môn học"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
+                        <option value="all">Tất cả môn học</option>
                         <option value="Toán Học">Toán Học</option>
                         <option value="Vật Lý">Vật Lý</option>
                         <option value="Hóa Học">Hóa Học</option>
@@ -233,9 +224,9 @@
                     </select>
                 </div>
 
-                <!-- Chọn kỳ thi -->
-                <div class="md:col-span-3">
-                    <select id="type-select" aria-label="Chọn kỳ thi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
+                <div class="md:col-span-2">
+                    <select id="type-select" aria-label="Lọc theo kỳ thi"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none text-sm font-medium text-slate-700 cursor-pointer">
                         <option value="all">Tất cả kỳ thi</option>
                         <option value="Giữa kỳ 1">Giữa kỳ 1</option>
                         <option value="Cuối kỳ 1">Cuối kỳ 1</option>
@@ -304,7 +295,7 @@
                 <span>EduTest THPT — Kho Đề Thi & Ôn Tập Trực Tuyến</span>
             </div>
             <p class="text-center sm:text-right">
-                Hỗ trợ Lớp 10, Lớp 11, Lớp 12 • Mã PIN / Mật khẩu 4–30 ký tự băm SHA-256 lưu cục bộ trong <code class="text-slate-700 font-semibold">localStorage</code>.
+                Hỗ trợ Lớp 10, Lớp 11, Lớp 12 • Đồng bộ đề thi & lượt thăm trực tuyến qua Firebase Firestore.
             </p>
         </div>
     </footer>
@@ -314,7 +305,6 @@
     ====================================================================== -->
     <div id="viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6 overflow-y-auto">
         <div id="viewer-modal-dialog" class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in my-auto">
-            <!-- Thanh công cụ xem đề -->
             <div class="px-5 sm:px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3 no-print">
                 <div class="flex items-center gap-2 flex-wrap">
                     <button type="button" id="viewer-toggle-all-btn" onclick="toggleViewerAllAnswers()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5">
@@ -346,7 +336,6 @@
                 </div>
             </div>
 
-            <!-- Phần nội dung đề thi -->
             <div id="viewer-scroll-body" class="p-5 sm:p-8 overflow-y-auto space-y-6">
                 <div class="border-b border-slate-200 pb-4 space-y-2">
                     <div id="viewer-badges" class="flex items-center gap-2 flex-wrap"></div>
@@ -355,9 +344,7 @@
                     <p id="viewer-meta" class="text-xs sm:text-sm text-slate-500 font-medium"></p>
                 </div>
 
-                <div id="viewer-questions-list" class="space-y-6">
-                    <!-- Render động bằng JavaScript -->
-                </div>
+                <div id="viewer-questions-list" class="space-y-6"></div>
             </div>
         </div>
     </div>
@@ -367,7 +354,6 @@
     ====================================================================== -->
     <div id="practice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-2 sm:p-5 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[94vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden fade-in my-auto">
-            <!-- Thanh điều khiển phòng thi -->
             <div class="px-4 sm:px-6 py-3.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
                 <div class="min-w-0">
                     <div class="flex items-center gap-2 flex-wrap">
@@ -379,7 +365,6 @@
                 </div>
 
                 <div class="flex items-center gap-2.5 sm:gap-3">
-                    <!-- Đồng hồ đếm ngược MM:SS -->
                     <div id="practice-timer-badge" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 font-mono font-bold text-sm">
                         <i data-lucide="timer" class="w-4 h-4"></i>
                         <span id="practice-timer-text">45:00</span>
@@ -396,9 +381,7 @@
                 </div>
             </div>
 
-            <!-- Thân phòng thi -->
             <div class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-50/60 space-y-5">
-                <!-- Bảng kết quả sau khi nộp bài -->
                 <div id="practice-score-banner" class="hidden bg-white rounded-2xl p-5 border-2 border-indigo-500 shadow-xs fade-in">
                     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                         <div class="flex items-center gap-4">
@@ -422,11 +405,8 @@
                     </div>
                 </div>
 
-                <!-- Lưới 2 cột: Câu hỏi bên trái, Bảng điều hướng câu hỏi bên phải -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                    <div id="practice-questions-list" class="lg:col-span-8 space-y-4">
-                        <!-- Render động bằng JavaScript -->
-                    </div>
+                    <div id="practice-questions-list" class="lg:col-span-8 space-y-4"></div>
 
                     <aside class="lg:col-span-4 lg:sticky lg:top-0 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
                         <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -435,9 +415,7 @@
                             </h3>
                             <span id="practice-sheet-counter" class="text-xs font-semibold text-slate-500">0/0</span>
                         </div>
-                        <div id="practice-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-64 overflow-y-auto pr-1">
-                            <!-- Render động bằng JavaScript -->
-                        </div>
+                        <div id="practice-nav-grid" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-64 overflow-y-auto pr-1"></div>
                         <div id="practice-nav-legend" class="pt-2.5 border-t border-slate-100 flex flex-wrap gap-3 text-xs text-slate-500">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-3 h-3 rounded bg-slate-100 border border-slate-300"></span> Chưa chọn
@@ -486,7 +464,7 @@
 
                     <div>
                         <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Môn học</label>
-                        <select id="create-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
+                        <select id="create-subject" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
                             <option value="Toán Học">Toán Học</option>
                             <option value="Vật Lý">Vật Lý</option>
                             <option value="Hóa Học">Hóa Học</option>
@@ -500,7 +478,7 @@
 
                     <div>
                         <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Kỳ thi</label>
-                        <select id="create-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
+                        <select id="create-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
                             <option value="Giữa kỳ 1">Giữa kỳ 1</option>
                             <option value="Cuối kỳ 1">Cuối kỳ 1</option>
                             <option value="Giữa kỳ 2">Giữa kỳ 2</option>
@@ -517,7 +495,7 @@
 
                     <div>
                         <label class="block text-xs sm:text-sm font-semibold text-slate-700 mb-1">Độ khó</label>
-                        <select id="create-difficulty" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
+                        <select id="create-difficulty" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-indigo-500 outline-none text-sm">
                             <option value="Cơ bản">Cơ bản</option>
                             <option value="Trung bình" selected>Trung bình</option>
                             <option value="Nâng cao">Nâng cao</option>
@@ -531,7 +509,6 @@
                     </div>
                 </div>
 
-                <!-- Khu vực nhập nhanh văn bản câu hỏi -->
                 <div class="space-y-2.5 pt-2 border-t border-slate-100">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="text-xs sm:text-sm font-semibold text-slate-700">Nội dung nhập nhanh <span class="text-rose-500">*</span></label>
@@ -551,7 +528,31 @@
                         class="w-full p-3.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-mono leading-relaxed"></textarea>
                 </div>
 
-                <!-- Xem trước trực tiếp & cảnh báo lỗi định dạng -->
+                <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold text-indigo-950 flex items-center gap-1.5">
+                                <i data-lucide="calculator" class="w-4 h-4 text-indigo-600"></i>
+                                <span>Thuật toán chia điểm trên thang điểm 10</span>
+                            </h4>
+                            <p class="text-xs text-indigo-800/80">Hệ thống tự động chia đều 10 điểm theo số câu và xử lý số lẻ (làm tròn 2 chữ số thập phân, dồn phần dư vào câu cuối để tổng luôn bằng đúng 10.00đ) hoặc cho phép bạn chỉnh điểm từng câu.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="create-scoring-mode" onchange="onScoringModeChange()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-white text-xs font-bold text-indigo-900 outline-none">
+                                <option value="equal">Chia đều tự động (Tổng = 10.00đ)</option>
+                                <option value="custom">Tự chỉnh điểm từng câu (Quy đổi thang 10)</option>
+                            </select>
+                            <button type="button" id="rebalance-points-btn" onclick="rebalanceCustomPointsToTen()" class="hidden px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                                Cân bằng = 10đ
+                            </button>
+                        </div>
+                    </div>
+                    <div id="create-points-summary" class="text-xs font-semibold text-indigo-900 bg-white/90 border border-indigo-100 rounded-lg px-3 py-2">
+                        Nhập câu hỏi phía trên để xem bảng phân bổ điểm từng câu.
+                    </div>
+                    <div id="create-points-grid" class="hidden grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 max-h-44 overflow-y-auto pr-1"></div>
+                </div>
+
                 <div id="create-validation-panel" class="space-y-3">
                     <div id="create-error-box" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm space-y-1"></div>
                     <div id="create-preview-panel" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
@@ -596,10 +597,8 @@
                 </button>
             </div>
 
-            <!-- Trạng thái hiện tại -->
             <div id="author-modal-status-box" class="p-3.5 rounded-xl border text-xs sm:text-sm space-y-1"></div>
 
-            <!-- 4A. Thiết lập mã PIN / mật khẩu mới lần đầu (khi chưa có mã băm lưu trên trình duyệt) -->
             <div id="setup-pin-section" class="hidden space-y-3 bg-indigo-50/70 p-4 rounded-xl border border-indigo-200">
                 <label for="setup-pin-input" class="block text-xs font-bold text-indigo-950">
                     Thiết lập mã PIN / Mật khẩu Tác giả lần đầu (4–30 ký tự)
@@ -618,7 +617,6 @@
                 </div>
             </div>
 
-            <!-- 4B. Mở khóa chế độ Tác giả khi đang ở Chế độ Học sinh và đã có mã PIN -->
             <div id="unlock-pin-section" class="hidden space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <label for="unlock-pin-input" class="block text-xs font-bold text-slate-700">
                     Nhập mã PIN / Mật khẩu hiện tại để mở khóa Chế độ Tác giả (4–30 ký tự)
@@ -632,9 +630,14 @@
                         <span>Mở khóa</span>
                     </button>
                 </div>
+                <div class="pt-1 flex justify-end">
+                    <button type="button" onclick="confirmResetAuthorPin()" class="text-xs font-semibold text-rose-600 hover:text-rose-800 underline transition inline-flex items-center gap-1">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Quên PIN? Đặt lại mã PIN</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- 4C. Đổi mã PIN / mật khẩu & Khóa sang Chế độ Học sinh khi đang mở khóa Tác giả -->
             <div id="manage-author-section" class="hidden space-y-4">
                 <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <p class="text-xs font-bold text-slate-800">Đổi mã PIN / Mật khẩu Tác giả (4–30 ký tự)</p>
@@ -659,9 +662,13 @@
                     <i data-lucide="lock" class="w-4 h-4"></i>
                     <span>Khóa sang Chế độ Học sinh (Chỉ xem & làm bài)</span>
                 </button>
+
+                <button type="button" onclick="confirmResetAuthorPin()" class="w-full px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Đặt lại mã PIN (Xóa PIN hiện tại để thiết lập lại)</span>
+                </button>
             </div>
 
-            <!-- Ghi chú lưu trữ cục bộ & GitHub Pages tĩnh -->
             <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-950 leading-relaxed space-y-1">
                 <p class="font-bold flex items-center gap-1.5">
                     <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0"></i>
@@ -678,6 +685,106 @@
     </div>
 
     <!-- =====================================================================
+         KẾT NỐI FIREBASE FIRESTORE ĐỒNG BỘ ĐỀ THI & LƯỢT THĂM TRỰC TUYẾN
+    ====================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            query,
+            orderBy,
+            increment
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC2zS-guxto9SXKq2V-07fsji3obKGo58Q",
+            authDomain: "edutest-f3f81.firebaseapp.com",
+            projectId: "edutest-f3f81",
+            storageBucket: "edutest-f3f81.firebasestorage.app",
+            messagingSenderId: "165337146577",
+            appId: "1:165337146577:web:2b19718b09982ed30911f0",
+            measurementId: "G-2J9VEPJZWK"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const examsCol = collection(db, 'edutest_thpt_exams');
+            const statsDocRef = doc(db, 'edutest_thpt_meta', 'site_stats');
+
+            window.EduCloud = {
+                connected: false,
+                async saveExam(examObj) {
+                    const payload = {
+                        ...examObj,
+                        isCustom: true,
+                        updatedAt: Date.now()
+                    };
+                    await setDoc(doc(examsCol, payload.id), payload);
+                },
+                async saveManyExams(examList) {
+                    for (const item of examList) {
+                        const payload = {
+                            ...item,
+                            isCustom: true,
+                            updatedAt: Date.now()
+                        };
+                        await setDoc(doc(examsCol, payload.id), payload);
+                    }
+                },
+                async deleteExam(examId) {
+                    await deleteDoc(doc(examsCol, examId));
+                },
+                async incrementVisitCount() {
+                    await setDoc(statsDocRef, {
+                        totalVisits: increment(1),
+                        lastVisitedAt: Date.now()
+                    }, { merge: true });
+                }
+            };
+
+            const q = query(examsCol, orderBy('updatedAt', 'desc'));
+            onSnapshot(q, (snapshot) => {
+                window.EduCloud.connected = true;
+                const cloudExams = snapshot.docs.map(d => ({ ...d.data(), id: d.id, isCustom: true }));
+                if (typeof window.onCloudExamsUpdated === 'function') {
+                    window.onCloudExamsUpdated(cloudExams);
+                }
+            }, (err) => {
+                console.error('Lỗi đồng bộ Firestore:', err);
+                window.EduCloud.connected = false;
+                if (typeof window.onCloudSyncError === 'function') {
+                    window.onCloudSyncError(err);
+                }
+            });
+
+            onSnapshot(statsDocRef, (snap) => {
+                const data = snap.exists() ? snap.data() : {};
+                const count = Number(data.totalVisits) || 0;
+                if (typeof window.onVisitCountUpdated === 'function') {
+                    window.onVisitCountUpdated(count);
+                }
+            }, (err) => {
+                console.warn('Không thể lắng nghe bộ đếm lượt thăm Firestore:', err);
+            });
+
+            if (typeof window.triggerSessionVisitIncrement === 'function') {
+                window.triggerSessionVisitIncrement();
+            }
+        } catch (err) {
+            console.error('Không thể khởi tạo Firebase:', err);
+            if (typeof window.onCloudSyncError === 'function') {
+                window.onCloudSyncError(err);
+            }
+        }
+    </script>
+
+    <!-- =====================================================================
          MÃ JAVASCRIPT ĐIỀU KHIỂN TOÀN BỘ ỨNG DỤNG
     ====================================================================== -->
     <script>
@@ -687,6 +794,8 @@
         const STORAGE_EXAMS_KEY = 'edutest_thpt_custom_exams_v1';
         const LEGACY_EXAMS_KEYS = ['edutest_10_custom_exams_v1', 'edutest_10_custom_exams_vi_v1'];
         const STORAGE_AUTH_KEY = 'edutest_thpt_author_auth_v1';
+        const STORAGE_VISITS_KEY = 'edutest_thpt_local_visits_v1';
+        const SESSION_VISIT_KEY = 'edutest_thpt_visit_counted_v1';
         const PIN_SALT = 'EduTestTHPT::AuthorPin::v2';
 
         const GRADES = ['10', '11', '12'];
@@ -1473,6 +1582,8 @@
 
         // --- TRẠNG THÁI RUNTIME ---
         let exams = [];
+        let cloudCustomExams = null;
+        let totalVisitsCount = null;
         let authState = {
             pinHash: null,
             isAuthorUnlocked: false
@@ -1491,8 +1602,92 @@
             submitted: false
         };
 
+        // --- BỘ ĐẾM LƯỢT THĂM TRANG WEB ---
+        function readLocalVisits() {
+            try {
+                const v = Number.parseInt(localStorage.getItem(STORAGE_VISITS_KEY) || '0', 10);
+                return Number.isFinite(v) && v >= 0 ? v : 0;
+            } catch (err) {
+                return 0;
+            }
+        }
+
+        function writeLocalVisits(val) {
+            try {
+                localStorage.setItem(STORAGE_VISITS_KEY, String(Math.max(0, Number(val) || 0)));
+            } catch (err) {
+                console.warn('Không thể ghi lượt thăm localStorage:', err);
+            }
+        }
+
+        function renderVisitCountBadge() {
+            const el = document.getElementById('header-visits-text');
+            if (!el) return;
+            if (totalVisitsCount === null || totalVisitsCount === undefined) {
+                el.textContent = '... lượt thăm';
+                return;
+            }
+            const formatted = Number(totalVisitsCount).toLocaleString('vi-VN');
+            el.textContent = `${formatted} lượt thăm`;
+        }
+
+        function hasCountedVisitThisSession() {
+            try {
+                return sessionStorage.getItem(SESSION_VISIT_KEY) === '1';
+            } catch (err) {
+                return false;
+            }
+        }
+
+        function markVisitCountedThisSession() {
+            try {
+                sessionStorage.setItem(SESSION_VISIT_KEY, '1');
+            } catch (err) {
+                console.warn('Không thể lưu trạng thái phiên thăm:', err);
+            }
+        }
+
+        window.onVisitCountUpdated = function(cloudVisits) {
+            const num = Number(cloudVisits) || 0;
+            totalVisitsCount = num;
+            writeLocalVisits(num);
+            renderVisitCountBadge();
+        };
+
+        window.triggerSessionVisitIncrement = async function() {
+            if (hasCountedVisitThisSession()) {
+                if (totalVisitsCount === null) {
+                    totalVisitsCount = readLocalVisits();
+                    renderVisitCountBadge();
+                }
+                return;
+            }
+            markVisitCountedThisSession();
+
+            const nextLocal = readLocalVisits() + 1;
+            if (totalVisitsCount === null) {
+                totalVisitsCount = nextLocal;
+                writeLocalVisits(nextLocal);
+                renderVisitCountBadge();
+            }
+
+            if (window.EduCloud && typeof window.EduCloud.incrementVisitCount === 'function') {
+                try {
+                    await window.EduCloud.incrementVisitCount();
+                } catch (err) {
+                    console.warn('Lỗi tăng lượt thăm trên Firestore, dùng bộ đếm cục bộ:', err);
+                    totalVisitsCount = nextLocal;
+                    writeLocalVisits(nextLocal);
+                    renderVisitCountBadge();
+                }
+            }
+        };
+
         // --- KHỞI TẠO ỨNG DỤNG ---
         document.addEventListener('DOMContentLoaded', () => {
+            totalVisitsCount = readLocalVisits();
+            renderVisitCountBadge();
+
             loadAuthorAuthState();
             loadAllExams();
             renderGradePills();
@@ -1503,6 +1698,12 @@
             renderExamCatalog();
             handleSharedExamFromHash();
             safeRenderIcons();
+
+            setTimeout(() => {
+                if (!window.EduCloud && typeof window.triggerSessionVisitIncrement === 'function') {
+                    window.triggerSessionVisitIncrement();
+                }
+            }, 800);
         });
 
         function safeRenderIcons() {
@@ -1751,6 +1952,23 @@
             showToast('Đã khóa sang Chế độ Học sinh (Chỉ xem & làm bài).', 'info');
         }
 
+        function confirmResetAuthorPin() {
+            openConfirmDialog(
+                'Đặt lại mã PIN Tác giả',
+                'Mã PIN hiện tại sẽ bị xóa khỏi trình duyệt này và hệ thống sẽ chuyển về Chế độ Học sinh cho đến khi bạn thiết lập mã PIN mới (4–30 ký tự). Các đề thi đã lưu không bị ảnh hưởng. Bạn có muốn tiếp tục?',
+                () => {
+                    authState.pinHash = null;
+                    authState.isAuthorUnlocked = false;
+                    persistAuthorAuthState();
+                    closeCreateModal();
+                    applyAuthorRoleUI();
+                    renderExamCatalog();
+                    openAuthorLockModal();
+                    showToast('Đã xóa mã PIN cũ. Hãy thiết lập mã PIN mới (4–30 ký tự).', 'info');
+                }
+            );
+        }
+
         function ensureAuthorUnlocked(actionText) {
             if (authState.pinHash && authState.isAuthorUnlocked) return true;
             const hint = authState.pinHash
@@ -1792,6 +2010,48 @@
             return DIFFICULTIES.includes(val) ? val : 'Trung bình';
         }
 
+        function computeEqualTenScalePoints(questionCount) {
+            const n = Math.max(0, Number.parseInt(questionCount, 10) || 0);
+            if (n === 0) return [];
+            const TOTAL_CENTS = 1000;
+            const baseCents = Math.floor(TOTAL_CENTS / n);
+            const remainderCents = TOTAL_CENTS - baseCents * n;
+            const points = [];
+            for (let i = 0; i < n; i += 1) {
+                const extra = i >= (n - remainderCents) ? 1 : 0;
+                points.push(Number(((baseCents + extra) / 100).toFixed(2)));
+            }
+            return points;
+        }
+
+        function normalizePointsArrayToTen(rawWeights, questionCount) {
+            const n = Math.max(0, Number.parseInt(questionCount, 10) || 0);
+            if (n === 0) return [];
+            if (!Array.isArray(rawWeights) || rawWeights.length !== n) {
+                return computeEqualTenScalePoints(n);
+            }
+            const cleanWeights = rawWeights.map(w => {
+                const num = Number(w);
+                return Number.isFinite(num) && num >= 0 ? num : 0;
+            });
+            const sumWeights = cleanWeights.reduce((acc, v) => acc + v, 0);
+            if (sumWeights <= 0) {
+                return computeEqualTenScalePoints(n);
+            }
+            const TOTAL_CENTS = 1000;
+            const exactCents = cleanWeights.map(w => (w / sumWeights) * TOTAL_CENTS);
+            const floored = exactCents.map(c => Math.floor(c));
+            const diff = TOTAL_CENTS - floored.reduce((a, b) => a + b, 0);
+
+            const remainders = exactCents
+                .map((c, idx) => ({ idx, rem: c - floored[idx] }))
+                .sort((a, b) => b.rem - a.rem);
+            for (let k = 0; k < diff; k += 1) {
+                floored[remainders[k % n].idx] += 1;
+            }
+            return floored.map(c => Number((c / 100).toFixed(2)));
+        }
+
         function sanitizeExamSchema(raw) {
             if (!raw || typeof raw !== 'object') return null;
 
@@ -1831,16 +2091,27 @@
                     }
 
                     const explanation = typeof q.explanation === 'string' ? q.explanation.trim() : '';
+                    const parsedPts = Number(q.points);
                     return {
                         question: qText,
                         options: fourOpts,
                         correctIndex,
-                        explanation
+                        explanation,
+                        points: Number.isFinite(parsedPts) && parsedPts > 0 ? parsedPts : null
                     };
                 })
                 .filter(Boolean);
 
             if (validQuestions.length === 0) return null;
+
+            const hasExplicitWeights = validQuestions.every(q => q.points !== null);
+            const normalizedPoints = hasExplicitWeights
+                ? normalizePointsArrayToTen(validQuestions.map(q => q.points), validQuestions.length)
+                : computeEqualTenScalePoints(validQuestions.length);
+
+            validQuestions.forEach((q, idx) => {
+                q.points = normalizedPoints[idx];
+            });
 
             return {
                 id: typeof raw.id === 'string' && raw.id.trim()
@@ -1898,11 +2169,44 @@
             }
         }
 
+        function updateCloudStatusBadge(state, detailText) {
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+            if (state === 'online') {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 inline-flex items-center gap-1.5';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Đồng bộ trực tuyến</span>`;
+            } else if (state === 'error') {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 inline-flex items-center gap-1.5';
+                badge.title = detailText || 'Không thể kết nối Firestore';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>Lỗi kết nối đám mây</span>`;
+            } else {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-1.5';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span><span>Đang kết nối đám mây...</span>`;
+            }
+        }
+
+        window.onCloudExamsUpdated = function(rawCloudList) {
+            const cleaned = (Array.isArray(rawCloudList) ? rawCloudList : [])
+                .map(item => sanitizeExamSchema({ ...item, isCustom: true }))
+                .filter(Boolean);
+            cloudCustomExams = cleaned;
+            writeCustomExamsToStorage(cleaned);
+            updateCloudStatusBadge('online');
+            loadAllExams();
+            renderExamCatalog();
+        };
+
+        window.onCloudSyncError = function(err) {
+            updateCloudStatusBadge('error', err && err.message ? err.message : '');
+        };
+
         function loadAllExams() {
             const samples = SAMPLE_EXAMS
                 .map(item => sanitizeExamSchema({ ...item, isCustom: false }))
                 .filter(Boolean);
-            const custom = readCustomExamsFromStorage();
+            const custom = Array.isArray(cloudCustomExams)
+                ? cloudCustomExams
+                : readCustomExamsFromStorage();
             exams = [...custom, ...samples];
             document.getElementById('header-total-badge').textContent = `${exams.length} đề`;
         }
@@ -2131,13 +2435,24 @@
 
             openConfirmDialog(
                 'Xóa đề thi tự tạo',
-                `Bạn có chắc chắn muốn xóa đề "${target.title}"?`,
-                () => {
-                    const remaining = exams.filter(e => e.isCustom && e.id !== examId);
-                    writeCustomExamsToStorage(remaining);
-                    loadAllExams();
-                    renderExamCatalog();
-                    showToast('Đã xóa đề thi tự tạo.', 'info');
+                `Bạn có chắc chắn muốn xóa đề "${target.title}" khỏi hệ thống trực tuyến?`,
+                async () => {
+                    try {
+                        if (window.EduCloud && window.EduCloud.connected) {
+                            await window.EduCloud.deleteExam(examId);
+                        }
+                        if (Array.isArray(cloudCustomExams)) {
+                            cloudCustomExams = cloudCustomExams.filter(e => e.id !== examId);
+                        }
+                        const remaining = exams.filter(e => e.isCustom && e.id !== examId);
+                        writeCustomExamsToStorage(remaining);
+                        loadAllExams();
+                        renderExamCatalog();
+                        showToast('Đã xóa đề thi khỏi đám mây.', 'info');
+                    } catch (err) {
+                        console.error('Lỗi xóa đề trên Firestore:', err);
+                        showToast('Lỗi khi xóa đề trên đám mây: ' + (err.message || err), 'error');
+                    }
                 }
             );
         }
@@ -2200,7 +2515,7 @@
         }
 
         function formatMultilineHTML(text) {
-            return escapeHTML(text || '').replace(/\n/g, '<br>');
+            return escapeHTML(text || '').replace(/\n/g, '<br>').replace(/\n/g, '<br>');
         }
 
         function renderViewerQuestions() {
@@ -2253,7 +2568,9 @@
                     <div class="pb-5 border-b border-slate-100 last:border-b-0 last:pb-0">
                         <div class="flex items-start justify-between gap-3 mb-3">
                             <p class="font-bold text-slate-800 text-sm sm:text-base leading-relaxed flex-1">
-                                <span class="text-indigo-600">Câu ${idx + 1}:</span> ${formatMultilineHTML(q.question)}
+                                <span class="text-indigo-600">Câu ${idx + 1}</span>
+                                <span class="inline-block ml-1 mr-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${(q.points || 0).toFixed(2)}đ</span>:
+                                ${formatMultilineHTML(q.question)}
                             </p>
                             <button type="button" onclick="toggleSingleQuestionAnswer(${idx})" class="no-print px-2.5 py-1 rounded-lg text-xs font-semibold ${
                                 showAns
@@ -2548,7 +2865,9 @@
                 return `
                     <div id="practice-q-${qIdx}" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs scroll-mt-4">
                         <p class="font-bold text-slate-800 text-sm sm:text-base mb-3 leading-relaxed">
-                            <span class="text-indigo-600">Câu ${qIdx + 1}:</span> ${formatMultilineHTML(q.question)}
+                            <span class="text-indigo-600">Câu ${qIdx + 1}</span>
+                            <span class="inline-block ml-1 mr-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${(q.points || 0).toFixed(2)}đ</span>:
+                            ${formatMultilineHTML(q.question)}
                         </p>
                         <div class="space-y-2">
                             ${optsHtml}
@@ -2624,15 +2943,17 @@
             renderPracticeTimerDisplay();
 
             const questions = practiceSession.exam.questions;
+            const pointsList = normalizePointsArrayToTen(questions.map(q => q.points), questions.length);
             let correctCount = 0;
+            let earnedScore = 0;
             questions.forEach((q, idx) => {
                 if (practiceSession.answers[idx] === q.correctIndex) {
                     correctCount += 1;
+                    earnedScore += pointsList[idx];
                 }
             });
 
-            const rawScore = (correctCount / questions.length) * 10;
-            const scoreTen = Number(rawScore.toFixed(2));
+            const scoreTen = Number(Math.min(10, earnedScore).toFixed(2));
             const elapsed = Math.max(0, practiceSession.totalSeconds - practiceSession.remainingSeconds);
             const mins = Math.floor(elapsed / 60);
             const secs = elapsed % 60;
@@ -2696,20 +3017,7 @@
         }
 
         function insertQuickImportSample() {
-            const sample = `Câu 1: Cho hàm số y = x³ - 3x + 1. Số điểm cực trị của hàm số là:
-A. 1
-*B. 2
-C. 3
-D. 0
-Giải thích: Tính đạo hàm y' = 3x² - 3 = 3(x - 1)(x + 1).
-Phương trình y' = 0 có hai nghiệm phân biệt x = -1 và x = 1 và y' đổi dấu qua cả hai nghiệm nên hàm số có 2 điểm cực trị.
-
-2) Trong dao động điều hòa, pha dao động tại thời điểm t là:
-A*. (ωt + φ)
-B. A
-C. ω
-D. φ
-Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt + φ), trong đó (ωt + φ) là pha dao động tại thời điểm t.`;
+            const sample = `Câu 1: Cho hàm số y = x³ - 3x + 1. Số điểm cực trị của hàm số là:\nA. 1\n*B. 2\nC. 3\nD. 0\nGiải thích: Tính đạo hàm y' = 3x² - 3 = 3(x - 1)(x + 1).\nPhương trình y' = 0 có hai nghiệm phân biệt x = -1 và x = 1 và y' đổi dấu qua cả hai nghiệm nên hàm số có 2 điểm cực trị.\n\n2) Trong dao động điều hòa, pha dao động tại thời điểm t là:\nA*. (ωt + φ)\nB. A\nC. ω\nD. φ\nGiải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt + φ), trong đó (ωt + φ) là pha dao động tại thời điểm t.`;
 
             document.getElementById('create-raw-text').value = sample;
             if (!document.getElementById('create-title').value.trim()) {
@@ -2753,7 +3061,8 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
                     question: qObj.question.trim(),
                     options: qObj.options.map(opt => opt.trim()),
                     correctIndex: qObj.correctIndex,
-                    explanation: qObj.explanation.trim()
+                    explanation: qObj.explanation.trim(),
+                    points: qObj.points
                 });
             };
 
@@ -2783,12 +3092,20 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
                     finalizeCurrentQuestion(currentQ, qCounter);
                     qCounter += 1;
                     inExplanation = false;
+                    let qBody = questionHeaderMatch[1].trim();
+                    let parsedInlinePoints = null;
+                    const ptsTagMatch = qBody.match(/^[\[\(](\d+(?:[\.,]\d+)?)\s*(?:đ|điểm|diem|pts?)[\]\)]\s*(.+)$/i);
+                    if (ptsTagMatch) {
+                        parsedInlinePoints = Number(ptsTagMatch[1].replace(',', '.'));
+                        qBody = ptsTagMatch[2].trim();
+                    }
                     currentQ = {
-                        question: questionHeaderMatch[1].trim(),
+                        question: qBody,
                         options: [],
                         correctIndex: 0,
                         markedCount: 0,
-                        explanation: ''
+                        explanation: '',
+                        points: parsedInlinePoints
                     };
                 } else if (currentQ && inExplanation) {
                     currentQ.explanation = `${currentQ.explanation}\n${line}`.trim();
@@ -2812,16 +3129,79 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
             return { questions: parsedQuestions, errors };
         }
 
+        let customDraftPoints = [];
+
+        function onScoringModeChange() {
+            const mode = document.getElementById('create-scoring-mode').value;
+            const rebalanceBtn = document.getElementById('rebalance-points-btn');
+            rebalanceBtn.classList.toggle('hidden', mode !== 'custom');
+            renderLivePreview();
+        }
+
+        function updateCustomDraftPoint(idx, rawVal) {
+            const val = Number(String(rawVal).replace(',', '.'));
+            customDraftPoints[idx] = Number.isFinite(val) && val >= 0 ? val : 0;
+            updatePointsSummaryOnly();
+        }
+
+        function rebalanceCustomPointsToTen() {
+            const rawText = document.getElementById('create-raw-text').value;
+            const { questions } = parseQuickImportText(rawText);
+            if (questions.length === 0) return;
+            customDraftPoints = normalizePointsArrayToTen(customDraftPoints, questions.length);
+            renderLivePreview();
+            showToast('Đã tự động cân bằng tổng điểm về đúng 10.00 điểm!', 'success');
+        }
+
+        function getResolvedDraftPoints(questions) {
+            const mode = document.getElementById('create-scoring-mode').value;
+            if (mode === 'equal') {
+                return computeEqualTenScalePoints(questions.length);
+            }
+            if (customDraftPoints.length !== questions.length) {
+                const inlineWeights = questions.map(q => q.points);
+                const hasInline = inlineWeights.some(p => Number.isFinite(p) && p > 0);
+                customDraftPoints = hasInline
+                    ? normalizePointsArrayToTen(inlineWeights.map(p => p || 1), questions.length)
+                    : computeEqualTenScalePoints(questions.length);
+            }
+            return normalizePointsArrayToTen(customDraftPoints, questions.length);
+        }
+
+        function updatePointsSummaryOnly() {
+            const rawText = document.getElementById('create-raw-text').value;
+            const { questions } = parseQuickImportText(rawText);
+            const summaryEl = document.getElementById('create-points-summary');
+            if (questions.length === 0) return;
+            const mode = document.getElementById('create-scoring-mode').value;
+            const rawSum = customDraftPoints.slice(0, questions.length).reduce((a, b) => a + (Number(b) || 0), 0);
+            const normalized = getResolvedDraftPoints(questions);
+            if (mode === 'equal') {
+                const minP = Math.min(...normalized).toFixed(2);
+                const maxP = Math.max(...normalized).toFixed(2);
+                summaryEl.innerHTML = minP === maxP
+                    ? `Số câu: <strong>${questions.length} câu</strong> • Mỗi câu: <strong>${minP} điểm</strong> • Tổng điểm: <strong>10.00 điểm</strong>`
+                    : `Số câu: <strong>${questions.length} câu</strong> • Phân bổ chuẩn: <strong>${minP}đ – ${maxP}đ/câu</strong> (tự động bù 0.01đ vào câu cuối) • Tổng điểm: <strong>10.00 điểm</strong>`;
+            } else {
+                summaryEl.innerHTML = `Tổng điểm bạn nhập: <strong>${rawSum.toFixed(2)}đ</strong> → Hệ thống tự động quy đổi chuẩn về <strong>10.00 điểm</strong> khi lưu & chấm bài.`;
+            }
+        }
+
         function renderLivePreview() {
             const rawText = document.getElementById('create-raw-text').value;
             const errorBox = document.getElementById('create-error-box');
             const previewPanel = document.getElementById('create-preview-panel');
             const previewHeading = document.getElementById('create-preview-heading');
             const previewItems = document.getElementById('create-preview-items');
+            const pointsSummary = document.getElementById('create-points-summary');
+            const pointsGrid = document.getElementById('create-points-grid');
 
             if (!rawText.trim()) {
                 errorBox.classList.add('hidden');
                 previewPanel.classList.add('hidden');
+                pointsGrid.classList.add('hidden');
+                pointsSummary.textContent = 'Nhập câu hỏi phía trên để xem bảng phân bổ điểm từng câu.';
+                customDraftPoints = [];
                 return;
             }
 
@@ -2837,11 +3217,32 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
             }
 
             if (questions.length > 0) {
+                const resolvedPts = getResolvedDraftPoints(questions);
+                const mode = document.getElementById('create-scoring-mode').value;
+                updatePointsSummaryOnly();
+                pointsGrid.classList.remove('hidden');
+                pointsGrid.innerHTML = questions.map((_, idx) => {
+                    const displayVal = mode === 'equal'
+                        ? resolvedPts[idx].toFixed(2)
+                        : (customDraftPoints[idx] !== undefined ? customDraftPoints[idx] : resolvedPts[idx]);
+                    return `
+                        <div class="flex items-center justify-between gap-1.5 bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5 text-xs">
+                            <span class="font-bold text-slate-700">Câu ${idx + 1}:</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" step="0.01" min="0" max="10" value="${displayVal}"
+                                    ${mode === 'equal' ? 'readonly' : `oninput="updateCustomDraftPoint(${idx}, this.value)"`}
+                                    class="w-16 text-right font-mono font-bold px-1.5 py-0.5 rounded border ${mode === 'equal' ? 'bg-slate-50 border-slate-200 text-indigo-700' : 'bg-white border-indigo-300 text-slate-900'}">
+                                <span class="text-slate-500">đ</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
                 previewPanel.classList.remove('hidden');
-                previewHeading.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> <span>Xem trước: ${questions.length} câu hỏi hợp lệ</span>`;
+                previewHeading.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> <span>Xem trước: ${questions.length} câu hỏi hợp lệ (Tổng 10.00 điểm)</span>`;
                 previewItems.innerHTML = questions.map((q, idx) => `
                     <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm space-y-2">
-                        <p class="font-bold text-slate-800">Câu ${idx + 1}: ${formatMultilineHTML(q.question)}</p>
+                        <p class="font-bold text-slate-800">Câu ${idx + 1} <span class="text-indigo-600">(${resolvedPts[idx].toFixed(2)}đ)</span>: ${formatMultilineHTML(q.question)}</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                             ${q.options.map((opt, oIdx) => `
                                 <div class="px-2.5 py-1.5 rounded-lg ${
@@ -2863,7 +3264,7 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
             safeRenderIcons();
         }
 
-        function saveCreatedExam() {
+        async function saveCreatedExam() {
             if (!ensureAuthorUnlocked('lưu đề thi mới')) return;
 
             const title = document.getElementById('create-title').value.trim();
@@ -2892,6 +3293,12 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
                 return;
             }
 
+            const finalPoints = getResolvedDraftPoints(questions);
+            const questionsWithPoints = questions.map((q, idx) => ({
+                ...q,
+                points: finalPoints[idx]
+            }));
+
             const newExam = sanitizeExamSchema({
                 id: `custom-${Date.now()}`,
                 title,
@@ -2902,7 +3309,7 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
                 difficulty,
                 description,
                 isCustom: true,
-                questions
+                questions: questionsWithPoints
             });
 
             if (!newExam) {
@@ -2910,19 +3317,33 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
                 return;
             }
 
-            const customList = exams.filter(e => e.isCustom);
-            const ok = writeCustomExamsToStorage([newExam, ...customList]);
-            if (!ok) return;
+            try {
+                if (window.EduCloud && window.EduCloud.connected) {
+                    await window.EduCloud.saveExam(newExam);
+                    if (Array.isArray(cloudCustomExams)) {
+                        cloudCustomExams = [newExam, ...cloudCustomExams.filter(e => e.id !== newExam.id)];
+                    }
+                }
+                const customList = exams.filter(e => e.isCustom);
+                const ok = writeCustomExamsToStorage([newExam, ...customList]);
+                if (!ok) return;
 
-            loadAllExams();
-            renderExamCatalog();
+                loadAllExams();
+                renderExamCatalog();
 
-            document.getElementById('create-title').value = '';
-            document.getElementById('create-description').value = '';
-            document.getElementById('create-raw-text').value = '';
-            renderLivePreview();
-            closeCreateModal();
-            showToast(`Đã lưu đề Lớp ${newExam.grade}: "${newExam.title}" (${newExam.questions.length} câu)!`, 'success');
+                document.getElementById('create-title').value = '';
+                document.getElementById('create-description').value = '';
+                document.getElementById('create-raw-text').value = '';
+                renderLivePreview();
+                closeCreateModal();
+                const syncMsg = (window.EduCloud && window.EduCloud.connected)
+                    ? ' và đồng bộ lên đám mây cho mọi người!'
+                    : ' (lưu cục bộ trên máy này).';
+                showToast(`Đã lưu đề Lớp ${newExam.grade}: "${newExam.title}" (${newExam.questions.length} câu)${syncMsg}`, 'success');
+            } catch (err) {
+                console.error('Lỗi lưu đề lên Firestore:', err);
+                showToast('Lỗi khi đồng bộ đề lên đám mây: ' + (err.message || err), 'error');
+            }
         }
 
         // --- XUẤT & NHẬP DỮ LIỆU SAO LƯU JSON ---
@@ -2955,7 +3376,7 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
             if (!file) return;
 
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
                 try {
                     const parsed = JSON.parse(String(reader.result || ''));
                     const rawList = Array.isArray(parsed.customExams)
@@ -2982,11 +3403,17 @@ Giải thích: Phương trình dao động điều hòa có dạng x = Acos(ωt 
                     const existingIds = new Set(existingCustom.map(e => e.id));
                     const added = normalized.filter(item => !existingIds.has(item.id));
 
+                    if (window.EduCloud && window.EduCloud.connected && added.length > 0) {
+                        await window.EduCloud.saveManyExams(added);
+                        if (Array.isArray(cloudCustomExams)) {
+                            cloudCustomExams = [...added, ...cloudCustomExams];
+                        }
+                    }
                     writeCustomExamsToStorage([...added, ...existingCustom]);
                     loadAllExams();
                     applyAuthorRoleUI();
                     renderExamCatalog();
-                    showToast(`Đã nhập ${added.length} đề thi tự tạo từ JSON!`, 'success');
+                    showToast(`Đã nhập và đồng bộ ${added.length} đề thi tự tạo từ JSON!`, 'success');
                 } catch (err) {
                     console.error('Lỗi nhập JSON:', err);
                     showToast('File JSON không đúng định dạng.', 'error');
